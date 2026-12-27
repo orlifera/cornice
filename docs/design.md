@@ -8,7 +8,8 @@
 
 **Decisions**
 - One panel with an `NSGlassEffectView` per pill, so clicks between pills reach what is behind.
-- Spaces come from SkyLight, a private framework. Switching sends the system's Control + number shortcuts, which needs Accessibility access.
+- Spaces come from SkyLight, a private framework. Switching sends the system's Control + number shortcuts, which needs Accessibility access. A shortcut that is off is turned on for a moment.
+- The pills live in a Space of their own, so they stand still while the desktops slide.
 - `gh` is the only external tool: it holds the GitHub login, so this app never sees a token.
 - The theme exporter keeps the old file names (`sketchybar`, `SKETCHYBAR_THEME`), because the terminal configs refer to them. Tests pin its output to that of the original exporter.
 - The `theme` command is the app's own binary, called through a link named `theme`.

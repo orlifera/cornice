@@ -10,6 +10,7 @@ import SwiftUI
     func start() {
         hidden = store.state.hidden; rebuild()
         store.onChange.append { [weak self] in guard let self, store.state.hidden != self.hidden else { return }; self.hidden = store.state.hidden; self.closePopup(); self.bars.values.forEach { $0.destroy() }; self.bars = [:]; self.rebuild() }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { Bars.shared.closePopup(); Bars.shared.bars.values.forEach { $0.layout() } } }
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { Bars.shared.closePopup(); Bars.shared.rebuild() } }
     }
     private func rebuild() {
@@ -34,6 +35,8 @@ import SwiftUI
     static let height: CGFloat = 40, pill: CGFloat = 30, gap: CGFloat = 6, margin: CGFloat = 12
     let display: CGDirectDisplayID
     private(set) var pills: [PillController] = []
+    /// A full screen app has the display to itself.
+    private(set) var covered = false
     init(display: CGDirectDisplayID) {
         self.display = display
         pills = Widgets.all.filter { !store.state.hidden.contains($0.id) }.map { PillController(info: $0, bar: self) }
@@ -43,6 +46,7 @@ import SwiftUI
     var screen: NSScreen? { NSScreen.screens.first { $0.id == display } }
     func layout() {
         guard let f = screen?.frame else { return }
+        covered = SkyLight.fullScreen(display)
         let y = f.maxY - (Self.height + Self.pill) / 2
         var x = f.minX + Self.margin
         for p in pills where !p.info.right { p.show(at: CGPoint(x: x, y: y)); if p.width > 0 { x += p.width + Self.gap } }
@@ -68,8 +72,9 @@ import SwiftUI
     /// A widget with nothing to say stays in place without being seen, so that it keeps updating.
     func show(at p: CGPoint) {
         panel.setFrame(CGRect(x: p.x, y: p.y, width: max(1, width), height: BarController.pill), display: true)
-        panel.alphaValue = width > 0 ? 1 : 0; panel.ignoresMouseEvents = width == 0
-        if !panel.isVisible { panel.orderFrontRegardless() }
+        let on = width > 0 && bar?.covered == false
+        panel.alphaValue = on ? 1 : 0; panel.ignoresMouseEvents = !on
+        if !panel.isVisible { panel.orderFrontRegardless(); SkyLight.pin(panel) }
         Bars.shared.moved(self)
     }
 }

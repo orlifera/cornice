@@ -26,7 +26,7 @@ import Observation
     /// Uses macOS's own "Switch to Desktop N" shortcuts. They end at desktop 10.
     func go(_ s: Space) {
         guard !s.active else { return }
-        if let n = s.number { let keys: [CGKeyCode] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]; if n <= keys.count { Keys.press(keys[n - 1], .maskControl) } }
+        if let n = s.number { let keys: [CGKeyCode] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]; if n <= keys.count { SkyLight.withDesktopShortcut(n) { Keys.press(keys[n - 1], .maskControl) } } }
         else if let a = s.apps.first { NSRunningApplication(processIdentifier: a.id)?.activate() }
     }
     func missionControl() { openTarget("/System/Applications/Mission Control.app") }

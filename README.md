@@ -9,7 +9,7 @@ Left: the Apple menu, Spaces with their apps, wind and weather, open pull reques
     brew install xcodegen
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
 
-Then allow Cornice in System Settings > Privacy & Security > Accessibility. It is needed to open the Apple menu and to switch Spaces, which uses the "Switch to Desktop" shortcuts in System Settings > Keyboard > Keyboard Shortcuts > Mission Control: turn those on.
+Then allow Cornice in System Settings > Privacy & Security > Accessibility. It is needed to open the Apple menu and to switch Spaces.
 
 Turn on "Open at login" in Settings, or run `/Applications/Cornice.app/Contents/MacOS/Cornice login on`.
 
