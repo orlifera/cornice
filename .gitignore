@@ -1,0 +1,6 @@
+*.xcodeproj/
+build/
+dist/
+.DS_Store
+.env*
+state.json
