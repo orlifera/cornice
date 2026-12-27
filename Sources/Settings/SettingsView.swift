@@ -27,7 +27,7 @@ private struct SettingsView: View {
                 Toggle("Open at login", isOn: Binding(get: { login }, set: setLogin))
                 if let problem { Text(problem).foregroundStyle(.red) }
                 Picker("Theme", selection: Binding(get: { store.state.theme }, set: { t in store.update { $0.theme = t } })) {
-                    Text("Follow the wallpaper").tag("auto"); ForEach(Palette.names, id: \.self) { Text(themeTitle($0)).tag($0) }
+                    Text("Follow the wallpaper").tag("auto"); Text("Follow Tavolozza").tag(Palette.tavolozza); ForEach(Palette.names, id: \.self) { Text(themeTitle($0)).tag($0) }
                 }
                 if !allowed { LabeledContent("Switching Spaces and the Apple menu need Accessibility access") { Button("Allow…") { Keys.ask() } } }
             }

@@ -32,11 +32,14 @@ Everything personal is in `~/Library/Application Support/Cornice/state.json`, ou
 
 Icons and the active Space take their colours from one of five palettes, chosen by the name of the wallpaper file or picked by hand. Cornice also writes the palette for Ghostty, Warp, btop, fzf, lsd, atuin and powerlevel10k (`Sources/Core/ThemeExport.swift` lists the files). **It overwrites those files**, including `~/.config/lsd/colors.yaml`.
 
+*Follow Tavolozza* takes the colours from [Tavolozza](https://github.com/orlifera/tavolozza) instead, which makes a palette from any wallpaper. Without Tavolozza's file, it follows the name of the wallpaper.
+
 The app is also a command:
 
     ln -s /Applications/Cornice.app/Contents/MacOS/Cornice ~/.local/bin/theme
     theme great-wave             # sets ~/Pictures/Wallpapers/great-wave.* on every Space
     theme catppuccin             # no wallpaper of that name: keeps this palette
+    theme tavolozza              # follow Tavolozza
     theme auto                   # follow the wallpaper again
 
 ## Work on it

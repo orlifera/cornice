@@ -10,10 +10,10 @@ import AppKit
     }
     static func make() -> NSMenu {
         let m = NSMenu(), themes = NSMenu()
-        for n in ["auto"] + Palette.names { themes.addItem(Item(n == "auto" ? "Follow the wallpaper" : themeTitle(n), on: store.state.theme == n) { store.update { $0.theme = n } }) }
+        for n in ["auto", Palette.tavolozza] + Palette.names { themes.addItem(Item(themeTitle(n), on: store.state.theme == n) { store.update { $0.theme = n } }) }
         let t = NSMenuItem(title: "Theme", action: nil, keyEquivalent: ""); t.submenu = themes; m.addItem(t)
         m.addItem(Item("Settings…") { SettingsWindow.show() }); m.addItem(.separator()); m.addItem(Item("Quit Cornice") { NSApp.terminate(nil) })
         return m
     }
 }
-func themeTitle(_ n: String) -> String { n.replacingOccurrences(of: "-", with: " ").capitalized }
+func themeTitle(_ n: String) -> String { n == "auto" ? "Follow the wallpaper" : n == Palette.tavolozza ? "Follow Tavolozza" : n.replacingOccurrences(of: "-", with: " ").capitalized }

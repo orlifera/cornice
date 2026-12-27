@@ -24,10 +24,14 @@ struct Palette: Equatable {
         return rules.first { $0.1.allSatisfy(file.contains) }?.0
     }
     /// The theme to show for a setting ("auto" or a name) and the current wallpaper.
-    static func resolve(_ setting: String, wallpaper: String?) -> Palette {
-        let name = setting == "auto" ? matching(wallpaper: wallpaper) ?? fallback : setting
+    /// "tavolozza" takes the colours that app made from the wallpaper. Without them it is the same as "auto".
+    static func resolve(_ setting: String, wallpaper: String?, tavolozza: @autoclosure () -> Data? = nil) -> Palette {
+        if setting == Self.tavolozza, let p = tavolozza().flatMap(Palette.init(tavolozza:)) { return p }
+        let name = setting == "auto" || setting == Self.tavolozza ? matching(wallpaper: wallpaper) ?? fallback : setting
         return named(name) ?? named(fallback)!
     }
+
+    static let tavolozza = "tavolozza"
 
     private static let all: [String: (bar: Palette, terminal: Palette)] = [
         "catppuccin": pair(Palette(name: "catppuccin", pill: 0x24273a, text: 0xcad3f5, subtext: 0xa5adcb, muted: 0x8087a2, separator: 0x494d64, icon: 0x91d7e3, highlight: 0xb7bdf8, onHighlight: 0x181926, accent: 0x8bd5ca, warning: 0xc6a0f6, critical: 0xf5bde6, opacity: 0.45,
@@ -52,6 +56,20 @@ struct Palette: Equatable {
     private mutating func cool(pill: UInt32, text: UInt32, subtext: UInt32, muted: UInt32, separator: UInt32, icon: UInt32, highlight: UInt32, accent: UInt32, warning: UInt32, critical: UInt32, _ ansi: Ansi) {
         self.pill = pill; self.text = text; self.subtext = subtext; self.muted = muted; self.separator = separator; self.icon = icon
         self.highlight = highlight; self.accent = accent; self.warning = warning; self.critical = critical; self.ansi = ansi
+    }
+}
+
+extension Palette {
+    /// Reads Tavolozza's palette file: https://github.com/orlifera/tavolozza/blob/main/docs/palette-file.md
+    /// Nil if anything is missing, or if the file is of a newer kind.
+    init?(tavolozza d: Data) {
+        struct File: Decodable { struct Look: Decodable { var background, border, muted, subtext, text, accent, onAccent: String; var ansi: [String] }; var version: Int, dark: Look }
+        guard let f = try? JSONDecoder().decode(File.self, from: d), f.version == 1, f.dark.ansi.count == 16 else { return nil }
+        func c(_ s: String) -> UInt32? { s.count == 7 && s.hasPrefix("#") ? UInt32(s.dropFirst(), radix: 16) : nil }
+        let k = f.dark, a = k.ansi.compactMap(c)
+        guard a.count == 16, let pill = c(k.background), let text = c(k.text), let sub = c(k.subtext), let muted = c(k.muted), let border = c(k.border), let accent = c(k.accent), let on = c(k.onAccent) else { return nil }
+        self.init(name: Self.tavolozza, pill: pill, text: text, subtext: sub, muted: muted, separator: border, icon: accent, highlight: accent, onHighlight: on, accent: a[6], warning: a[3], critical: a[1], opacity: 0.55,
+                  ansi: Ansi(red: a[1], green: a[2], yellow: a[3], blue: a[4], magenta: a[5], cyan: a[6]))
     }
 }
 

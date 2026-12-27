@@ -5,20 +5,30 @@ import Observation
 @MainActor @Observable final class ThemeService {
     static let shared = ThemeService()
     nonisolated static let changed = Notification.Name("app.cornice.theme")
+    /// Where Tavolozza keeps its palette. It posts `app.tavolozza.palette` after each change.
+    nonisolated static let tavolozza = ProcessInfo.processInfo.environment["CORNICE_TAVOLOZZA"].map { URL(fileURLWithPath: $0) }
+        ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Tavolozza/palette.json")
+    nonisolated static func current() -> Palette { Palette.resolve(store.state.theme, wallpaper: Wallpaper.current(), tavolozza: try? Data(contentsOf: tavolozza)) }
     private(set) var palette = Palette.named(Palette.fallback)!
 
     func start() {
-        palette = Palette.resolve(store.state.theme, wallpaper: Wallpaper.current()); export()
+        palette = Self.current(); export()
         store.onChange.append { [weak self] in self?.check() }
         every(20) { [weak self] in self?.check() }; onWake { [weak self] in self?.check() }
         DistributedNotificationCenter.default().addObserver(forName: Self.changed, object: nil, queue: .main) { _ in MainActor.assumeIsolated { store.reload(); ThemeService.shared.check() } }
+        DistributedNotificationCenter.default().addObserver(forName: .init("app.tavolozza.palette"), object: nil, queue: .main) { _ in MainActor.assumeIsolated { ThemeService.shared.check() } }
     }
     func check() {
-        let p = Palette.resolve(store.state.theme, wallpaper: Wallpaper.current())
+        let p = Self.current()
         if p != palette { palette = p; export() }
     }
     private func export() {
-        guard customData == nil else { return } // a development copy leaves the terminal alone
+        if let customData { // a development copy leaves the terminal alone
+            #if DEBUG
+            try? Data("\(palette.name) \(RGB.hex(palette.pill))".utf8).write(to: URL(fileURLWithPath: customData).appendingPathComponent("theme.txt"))
+            #endif
+            return
+        }
         do { _ = try Self.export(palette) } catch { NSLog("Cornice could not write the terminal colours: %@", error.localizedDescription) }
     }
 
