@@ -71,8 +71,8 @@ import SwiftUI
         init(_ n: String, _ s: String, _ on: Bool, _ l: Look, _ a: @escaping () -> Void) { name = n; symbol = s; self.on = on; look = l; action = a }
         var body: some View {
             Button(action: action) {
-                HStack(spacing: 7) { Image(systemName: symbol).frame(width: 18); Text(name).font(.system(size: 12, weight: .medium)); Spacer(minLength: 0) }
-                    .foregroundStyle(on ? look.onHighlight : .primary).padding(.horizontal, 10).frame(height: 38)
+                HStack(spacing: 5) { Image(systemName: symbol).frame(width: 18); Text(name).font(.system(size: 12, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8); Spacer(minLength: 0) }
+                    .foregroundStyle(on ? look.onHighlight : .primary).padding(.horizontal, 9).frame(height: 38)
                     .background(Capsule().fill(on ? AnyShapeStyle(look.highlight) : AnyShapeStyle(.primary.opacity(0.08)))).contentShape(Capsule())
             }.buttonStyle(.plain).accessibilityValue(on ? "On" : "Off").accessibilityAddTraits(.isToggle)
         }

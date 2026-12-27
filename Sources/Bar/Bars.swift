@@ -87,6 +87,7 @@ struct PillView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Capsule().fill(.primary.opacity(pressed ? 0.16 : hover ? 0.08 : 0)))
+        .background(Shade(radius: BarController.pill / 2))
         .contentShape(Capsule())
         .onHover { hover = $0 }.onTapGesture(perform: press)
         .animation(.easeOut(duration: 0.16), value: hover)

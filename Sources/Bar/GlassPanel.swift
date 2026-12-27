@@ -5,13 +5,15 @@ import SwiftUI
 final class GlassPanel: NSPanel {
     private let glass = NSGlassEffectView()
     private let takesKeys: Bool
-    init(level: NSWindow.Level, takesKeys: Bool = false) {
-        self.takesKeys = takesKeys
-        super.init(contentRect: CGRect(x: 0, y: 0, width: 60, height: 30), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    /// Clear space around the glass, so that its shadow is not cut off.
+    let inset: CGFloat
+    init(level: NSWindow.Level, takesKeys: Bool = false, inset: CGFloat = 0) {
+        self.takesKeys = takesKeys; self.inset = inset
+        super.init(contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         self.level = level; hidesOnDeactivate = false; becomesKeyOnlyIfNeeded = !takesKeys
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
         backgroundColor = .clear; isOpaque = false; hasShadow = false; isReleasedWhenClosed = false; animationBehavior = .none; isMovable = false
-        contentView = glass
+        let v = NSView(); contentView = v; glass.frame = v.bounds.insetBy(dx: inset, dy: inset); glass.autoresizingMask = [.width, .height]; v.addSubview(glass)
     }
     override var canBecomeKey: Bool { takesKeys }
     override var canBecomeMain: Bool { false }
@@ -21,6 +23,8 @@ final class GlassPanel: NSPanel {
         Bars.shared.closePopup(); NSMenu.popUpContextMenu(BarMenu.make(), with: e, for: v)
     }
     var menuOnClick = false
+    /// Where the glass is on the screen.
+    var glassFrame: CGRect { get { frame.insetBy(dx: inset, dy: inset) } set { setFrame(newValue.insetBy(dx: -inset, dy: -inset), display: true) } }
     var radius: CGFloat { get { glass.cornerRadius } set { glass.cornerRadius = newValue } }
     func host<V: View>(_ view: V) {
         let h = FirstClickView(rootView: view); h.sizingOptions = []; h.frame = glass.bounds; h.autoresizingMask = [.width, .height]; glass.contentView = h

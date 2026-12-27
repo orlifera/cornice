@@ -6,14 +6,14 @@ import SwiftUI
     static let width: CGFloat = 264
     let id: String
     private(set) weak var pill: PillController?
-    private let panel = GlassPanel(level: .popUpMenu, takesKeys: true)
+    private let panel = GlassPanel(level: .popUpMenu, takesKeys: true, inset: 24)
     private var height: CGFloat = 0, monitors: [Any] = [], watch: Timer?, outside: Date?, entered = false
 
     init(id: String, name: String, pill: PillController, content: AnyView) {
         self.id = id; self.pill = pill; panel.radius = 20; panel.setAccessibilityLabel(name)
-        panel.setFrame(CGRect(x: 0, y: 0, width: Self.width, height: 200), display: false)
+        panel.glassFrame = CGRect(x: 0, y: 0, width: Self.width, height: 200)
         panel.host(VStack(alignment: .leading, spacing: 8) { content }.font(.system(size: 13)).padding(16).frame(width: Self.width)
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak self] h in self?.resized(h) }.frame(maxHeight: .infinity, alignment: .top))
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak self] h in self?.resized(h) }.frame(maxHeight: .infinity, alignment: .top).background(Shade(radius: 20)))
         if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { _ in MainActor.assumeIsolated { Bars.shared.closePopup() } }) { monitors.append(m) }
         if let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { e in guard e.keyCode == 53 else { return e }; MainActor.assumeIsolated { Bars.shared.closePopup() }; return nil }) { monitors.append(m) }
         let t = Timer(timeInterval: 0.15, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.follow() } }; RunLoop.main.add(t, forMode: .common); watch = t
@@ -27,12 +27,12 @@ import SwiftUI
     func place() {
         guard height > 0, let pill, let s = pill.bar?.screen?.frame else { return }
         let p = pill.panel.frame, x = min(max(p.midX - Self.width / 2, s.minX + BarController.margin), s.maxX - BarController.margin - Self.width)
-        panel.setFrame(CGRect(x: x, y: p.minY - 10 - height, width: Self.width, height: height), display: true)
+        panel.glassFrame = CGRect(x: x, y: p.minY - 10 - height, width: Self.width, height: height)
     }
     private func follow() {
         guard let pill, NSEvent.pressedMouseButtons == 0 else { return } // dragging a slider past the edge is fine
         // The pill, the card and the way between them count as inside.
-        if pill.panel.frame.union(panel.frame).insetBy(dx: -8, dy: -8).contains(NSEvent.mouseLocation) { entered = true; outside = nil }
+        if pill.panel.frame.union(panel.glassFrame).insetBy(dx: -8, dy: -8).contains(NSEvent.mouseLocation) { entered = true; outside = nil }
         else if entered { if let o = outside { if Date.now.timeIntervalSince(o) > 0.4 { Bars.shared.closePopup() } } else { outside = .now } }
     }
     func close() { watch?.invalidate(); watch = nil; monitors.forEach(NSEvent.removeMonitor); monitors = []; panel.orderOut(nil) }

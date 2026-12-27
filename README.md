@@ -11,6 +11,8 @@ Left: the Apple menu, Spaces with their apps, wind and weather, open pull reques
 
 Then allow Cornice in System Settings > Privacy & Security > Accessibility. It is needed to open the Apple menu and to switch Spaces, which uses the "Switch to Desktop" shortcuts in System Settings > Keyboard > Keyboard Shortcuts > Mission Control: turn those on.
 
+Turn on "Open at login" in Settings, or run `/Applications/Cornice.app/Contents/MacOS/Cornice login on`.
+
 Right-click a pill for the theme, Settings and Quit. Opening the app again also shows Settings.
 
 ## Settings

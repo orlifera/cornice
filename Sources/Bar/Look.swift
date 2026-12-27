@@ -19,3 +19,9 @@ struct Themed<C: View>: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View { content(Look(palette: ThemeService.shared.palette, scheme: scheme)) }
 }
+/// Some of the theme's dark tone in the glass, because light text is hard to read over a light wallpaper.
+struct Shade: View {
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    var body: some View { RoundedRectangle(cornerRadius: radius, style: .circular).fill(Look.color(ThemeService.shared.palette.pill).opacity(scheme == .dark ? 0.48 : 0)) }
+}

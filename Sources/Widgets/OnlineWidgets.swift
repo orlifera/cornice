@@ -25,7 +25,7 @@ import SwiftUI
 
 /// Open pull requests of one organisation.
 @MainActor enum GitHubWidget {
-    static let info = WidgetInfo(id: "github", name: "Open pull requests", symbol: "arrow.triangle.pull", shown: { GitHubModel.shared.open != nil && !store.state.githubOrg.isEmpty },
+    static let info = WidgetInfo(id: "github", name: "Open pull requests", symbol: "arrow.triangle.branch", shown: { GitHubModel.shared.open != nil && !store.state.githubOrg.isEmpty },
                                  click: { let o = store.state.githubOrg; if GitHub.valid(o) { openTarget("https://github.com/orgs/\(o)/pulls") } }, face: { AnyView(Face()) })
-    private struct Face: View { var body: some View { if let n = GitHubModel.shared.open { Themed { PillLabel("arrow.triangle.pull", "\(n)", n > 0 ? $0.accent : $0.icon) } } } }
+    private struct Face: View { var body: some View { if let n = GitHubModel.shared.open { Themed { PillLabel("arrow.triangle.branch", "\(n)", n > 0 ? $0.accent : $0.icon) } } } }
 }
