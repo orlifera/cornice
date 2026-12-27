@@ -21,9 +21,15 @@ SHA=$(shasum -a 256 "$OUT/Cornice.zip" | awk '{print $1}')
 [ "$WANT" = "sha256:$SHA" ] || { echo "Checksum mismatch: $SHA, expected $WANT" >&2; exit 1; }
 SIZE=$(stat -f %z "$OUT/Cornice.zip" | awk '{printf "%.1f", $1/1000000}')
 
-sed -e "s/SHA_PLACEHOLDER/$SHA/g" -e "s/SIZE_MB/$SIZE/g" -e "s/Cornice VERSION/Cornice $VERSION/g" site/index.html > "$OUT/index.html"
-cp site/icon.png site/*.jpg site/marcellus.woff2 "$OUT/"
+sed -e "s/SHA_PLACEHOLDER/$SHA/g" -e "s/SIZE_MB/$SIZE/g" -e "s/Cornice VERSION/Cornice $VERSION/g" -e "s/APP_VERSION/$VERSION/g" site/index.html > "$OUT/index.html"
+sed "s/TODAY/$(date +%F)/" site/sitemap.xml > "$OUT/sitemap.xml"
+cp site/icon.png site/*.jpg site/*.webp site/*.txt site/_headers site/marcellus.woff2 "$OUT/"
 echo "Built $OUT with Cornice $VERSION ($SIZE MB)"
 
 [ "${DRY_RUN:-}" = 1 ] && exit 0
-netlify deploy --prod --no-build --dir "$OUT" --site "${NETLIFY_SITE:-cornice-for-friends}"
+netlify deploy --prod --no-build --dir "$OUT" --site "${NETLIFY_SITE:-cornice-app}"
+
+# Tell Bing and the other IndexNow search engines. The key is public: it only proves that the site is ours.
+[ -n "${NETLIFY_SITE:-}" ] && exit 0
+KEY=$(basename "$(ls site/*.txt | grep -E '/[0-9a-f]{32}\.txt$')" .txt)
+curl -s -o /dev/null -w "IndexNow: %{http_code}\n" "https://api.indexnow.org/indexnow?url=https://cornice-app.netlify.app/&key=$KEY"

@@ -1,0 +1,43 @@
+# Cornice
+
+> Cornice is a free Liquid Glass bar for macOS 26. Desktops, weather, system stats, Wi-Fi, battery and controls, with no config files to write.
+
+Runs on macOS 26 or later with Apple silicon. Written in Swift. Not notarised by Apple.
+
+- [Landing page](https://cornice-app.netlify.app/)
+- [Source and README](https://github.com/orlifera/cornice)
+- [Download](https://cornice-app.netlify.app/Cornice.zip)
+
+## Questions
+
+### Is Cornice a SketchyBar alternative?
+
+Yes. It was made to replace a SketchyBar setup. The nine pills are ready when you open it, and you change them in a Settings window instead of a config file. If you want to script items of your own, SketchyBar does that and Cornice doesn’t.
+
+### Does it replace the Mac’s menu bar?
+
+It takes its place on the screen. You set the menu bar to hide automatically, and it still appears when you move the pointer to the top edge, with the menus of the app you’re using.
+
+### How do I hide the menu bar on macOS 26?
+
+Open System Settings, go to Menu Bar, and set “Automatically hide and show the menu bar” to Always.
+
+### Which Macs does it run on?
+
+Macs with Apple silicon and macOS 26 Tahoe or later. Liquid Glass doesn’t exist on earlier versions.
+
+### Is it free?
+
+Yes. There’s no account, no trial and no tracking, and you can read the source on GitHub.
+
+### Why does my Mac say it can’t check the app?
+
+Cornice isn’t notarised by Apple, so macOS stops it the first time. You can compare the download’s checksum with the one on this page, or build the app from source.
+
+### Does it work with AeroSpace or yabai?
+
+Cornice shows macOS’s own desktops. It doesn’t know about AeroSpace’s workspaces, and it hasn’t been tested with yabai.
+
+### Why does it need Accessibility access?
+
+To switch desktops when you click a number and to open the Apple menu. Everything else works without it.

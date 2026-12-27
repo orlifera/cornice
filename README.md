@@ -1,6 +1,8 @@
 # Cornice
 
-A bar for the top of the Mac's screen, made of Liquid Glass pills. A native Swift app for macOS 26 and later on Apple silicon, for use with the menu bar set to hide automatically. It replaces a SketchyBar setup.
+**[cornice-app.netlify.app](https://cornice-app.netlify.app/)**
+
+A bar for the top of the Mac's screen, made of Liquid Glass pills. A native Swift app for macOS 26 and later on Apple silicon, for use with the menu bar set to hide automatically. It is an alternative to SketchyBar for people who would rather not write a config.
 
 ![The bar over The Great Wave, with the controls open](docs/images/bar.png)
 
@@ -8,7 +10,7 @@ Left: the Apple menu, Spaces with their apps, wind and weather, open pull reques
 
 ## Install
 
-Download `Cornice.zip` from the [latest release](https://github.com/orlifera/cornice/releases/latest); [the landing page](https://cornice-for-friends.netlify.app/#install) has the steps. Or build it:
+Download `Cornice.zip` from the [latest release](https://github.com/orlifera/cornice/releases/latest); [the landing page](https://cornice-app.netlify.app/#install) has the steps. Or build it:
 
     brew install xcodegen
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
