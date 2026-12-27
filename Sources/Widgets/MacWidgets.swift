@@ -78,8 +78,8 @@ import SwiftUI
         }
     }
     private struct Level: View {
-        let name: String, symbol: String, value: Double, look: Look, set: (Double) -> Void
-        init(_ n: String, _ s: String, _ v: Double, _ l: Look, _ set: @escaping (Double) -> Void) { name = n; symbol = s; value = v; look = l; self.set = set }
+        let name: String, symbol: String, value: Double, look: Look, set: @MainActor @Sendable (Double) -> Void
+        init(_ n: String, _ s: String, _ v: Double, _ l: Look, _ set: @escaping @MainActor @Sendable (Double) -> Void) { name = n; symbol = s; value = v; look = l; self.set = set }
         var body: some View {
             HStack(spacing: 8) { Image(systemName: symbol).foregroundStyle(look.icon).frame(width: 20).accessibilityHidden(true); Slider(value: Binding(get: { value }, set: set), in: 0...1) { Text(name) }.labelsHidden().tint(look.accent) }.padding(.top, 4)
         }
