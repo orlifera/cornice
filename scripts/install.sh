@@ -9,6 +9,7 @@ DEST=/Applications/Cornice.app
 ID=$(security find-identity -v -p codesigning | awk '/"Apple Development/{print $2; exit}')
 [ -n "$ID" ] || echo "No Apple Development certificate: signing ad-hoc, so you will have to allow Accessibility again after every build."
 CORNICE_SIGN="${ID:--}" ./scripts/build.sh "${1:-}"
+rm -f dist/*.zip   # these are for releases, and this build is not
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 running() { pgrep -f "^$DEST/Contents/MacOS/Cornice" >/dev/null; }
 pkill -f "^$DEST/Contents/MacOS/Cornice" 2>/dev/null || true

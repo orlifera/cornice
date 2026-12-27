@@ -24,6 +24,8 @@ import SwiftUI
     }
     func closePopup() { popup?.close(); popup = nil }
     #if DEBUG
+    /// In front of other windows, for pictures.
+    func raise() { bars.values.flatMap(\.pills).forEach { $0.panel.level = .popUpMenu } }
     func open(_ id: String) { if let p = bars.values.first?.pills.first(where: { $0.info.id == id }) { toggle(p.info, from: p) } }
     var frames: String { bars.values.flatMap(\.pills).map { "\($0.info.id) \(Int($0.panel.frame.minX))+\(Int($0.width))" }.joined(separator: ", ") }
     #endif

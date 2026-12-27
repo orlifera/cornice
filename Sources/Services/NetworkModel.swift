@@ -19,7 +19,11 @@ import SystemConfiguration
         monitor.pathUpdateHandler = { _ in MainActor.assumeIsolated { let m = NetworkModel.shared; m.read(); m.onChange.forEach { $0() } } }
         monitor.start(queue: .main)
     }
+    #if DEBUG
+    func sample() { wifi = Wifi(on: true, name: "Studio", address: "10.0.0.12"); details = Details(address: "10.0.0.12", router: "10.0.0.1", dns: "10.0.0.1") }
+    #endif
     func read() {
+        guard !sampling else { return }
         let d = device
         // The name stays empty unless the app has Location access, so the address is shown instead.
         let w = Wifi(on: d?.powerOn() ?? false, name: d?.ssid(), address: d?.interfaceName.flatMap(Self.address)); if w != wifi { wifi = w }

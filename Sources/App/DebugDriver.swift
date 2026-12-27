@@ -15,6 +15,8 @@ import AppKit
         case "popup": Bars.shared.open(w[1])
         case "close": Bars.shared.closePopup()
         case "settings": SettingsWindow.show()
+        case "sample": sampling = true; SpacesModel.shared.sample(); NetworkModel.shared.sample(); WeatherModel.shared.sample(); GitHubModel.shared.sample()
+        case "raise": Bars.shared.raise()
         case "theme": store.update { $0.theme = w[1] }
         default: break
         }

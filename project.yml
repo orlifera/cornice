@@ -16,7 +16,7 @@ targets:
   Cornice:
     type: application
     platform: macOS
-    sources: [Sources]
+    sources: [Sources, { path: Resources, excludes: [Info.plist] }]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.cornice.bar

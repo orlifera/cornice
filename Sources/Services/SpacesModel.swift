@@ -15,7 +15,14 @@ import Observation
         }
         every(2) { [weak self] in self?.read() } // windows that open, close or move between Spaces are not announced
     }
+    #if DEBUG
+    func sample() {
+        func app(_ n: Int32, _ path: String) -> Space.App { icons[-n] = NSWorkspace.shared.icon(forFile: "/System/Applications/" + path); return Space.App(id: -n, name: path) }
+        spaces = [Space(id: 1, number: 1, active: true, apps: [app(1, "Calendar.app"), app(2, "Notes.app")]), Space(id: 2, number: 2, active: false, apps: [app(3, "Music.app")]), Space(id: 3, number: 3, active: false, apps: [])]
+    }
+    #endif
     func read() {
+        guard !sampling else { return }
         let s = SkyLight.spaces(); guard s != spaces else { return }
         let alive = Set(s.flatMap(\.apps).map(\.id)); icons = icons.filter { alive.contains($0.key) }; spaces = s
     }

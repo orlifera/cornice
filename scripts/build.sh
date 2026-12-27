@@ -13,4 +13,5 @@ ditto build/Build/Products/Release/Cornice.app "$APP"
 # Ad-hoc unless CORNICE_SIGN names a certificate (scripts/install.sh does that for this Mac only).
 codesign --force --options runtime --sign "${CORNICE_SIGN:--}" "$APP"
 codesign --verify --deep --strict "$APP"
+ditto -c -k --keepParent "$APP" dist/Cornice.zip
 echo "Cornice $(defaults read "$PWD/$APP/Contents/Info" CFBundleShortVersionString)"

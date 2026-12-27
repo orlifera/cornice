@@ -6,6 +6,12 @@ let customData = ProcessInfo.processInfo.environment["CORNICE_DATA"]
 let dataFolder = customData.map { URL(fileURLWithPath: $0, isDirectory: true) }
     ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Cornice", isDirectory: true)
 let store = Store(folder: dataFolder)
+#if DEBUG
+/// Made-up readings are on show, for pictures. See DebugDriver.
+nonisolated(unsafe) var sampling = false
+#else
+let sampling = false
+#endif
 
 /// Main thread only.
 enum Fmt {
