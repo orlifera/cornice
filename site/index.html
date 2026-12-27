@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornice: the bar that stays put</title>
+<meta name="description" content="Cornice is a Liquid Glass bar for the top of your Mac's screen. It shows your desktops, the weather, the time and how your Mac is doing, and it stands still when you switch desktops.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Cornice: the bar that stays put">
+<meta property="og:description" content="A Liquid Glass bar for the top of your Mac's screen.">
+<meta property="og:image" content="https://cornice-for-friends.netlify.app/share.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="great-wave.jpg" as="image">
+<style>
+  @font-face { font-family: Marcellus; src: url(marcellus.woff2) format("woff2"); font-display: swap; }
+  /* The same palettes the app uses. */
+  :root { --pill: 27 39 72; --ground: #1b2748; --deep: #151f40; --text: #f2ecdc; --soft: #c9c6b5; --line: #6f8aa8; --icon: #9cc3dd; --hi: #f2ecdc; --on: #1b234a; --accent: #6fb1c9; --red: #d9687a; --green: #7fb3a4; --yellow: #bdc98a; --blue: #6b91d4; --magenta: #a293c4; }
+  .fuji { --pill: 28 43 69; --ground: #1c2b45; --deep: #15203a; --text: #f0ecd5; --soft: #c9d3d6; --line: #4f78ad; --icon: #9dc4e8; --hi: #b0432e; --on: #f6f1e0; --accent: #7fb08f; --red: #d4707c; --green: #74b0a0; --yellow: #bcc47f; --blue: #5f8fd0; --magenta: #a48cc4; }
+  .horatii { --pill: 42 37 33; --ground: #2a2521; --deep: #1b1d2a; --text: #e8dcc4; --soft: #c4b699; --line: #6b5a48; --icon: #e08a72; --hi: #b3382c; --on: #f3e9d6; --accent: #d8b46a; --red: #d06d7c; --green: #8aa892; --yellow: #b9c27a; --blue: #8fa9d8; --magenta: #a892c0; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 18px/1.6 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; transition: background-color .7s, color .7s; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  h1, h2, h3 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(36px, 5vw, 64px); line-height: 1.06; letter-spacing: -.01em; }
+  h3 { font-size: 25px; line-height: 1.2; }
+  p { margin: 0; text-wrap: pretty; }
+  .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+  .soft { color: var(--soft); }
+  .small { font-size: 15px; }
+
+  /* The bar. It stays at the top of the window, whatever goes by underneath. */
+  .bar { position: fixed; z-index: 10; inset: 8px 12px auto; display: flex; gap: 6px; pointer-events: none; font: 500 13px/1 -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; }
+  .bar > * { pointer-events: auto; }
+  .gap { flex: 1; pointer-events: none; }
+  .pill, .pop { background: rgb(var(--pill) / .56); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28), inset 0 1px rgba(255, 255, 255, .16), 0 2px 8px rgba(0, 0, 0, .14); transition: background-color .7s; }
+  .pill { height: 32px; border: 0; border-radius: 16px; padding: 0 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  button.pill { cursor: pointer; transition: background-color .7s, transform .16s; }
+  button.pill:hover { background: rgb(var(--pill) / .78); }
+  button.pill:active { transform: scale(.96); }
+  .pill svg, .pop svg { width: 17px; height: 17px; fill: none; stroke: var(--icon); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .bar :focus-visible { outline-color: #fff; outline-offset: 1px; }
+  .spaces { padding: 0 5px; gap: 2px; }
+  .spaces button { height: 24px; min-width: 28px; border: 0; border-radius: 12px; background: none; padding: 0 9px; display: flex; align-items: center; gap: 5px; cursor: pointer; opacity: .75; transition: background-color .3s, color .3s; }
+  .spaces button:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+  .spaces button[aria-pressed=true] { background: var(--hi); color: var(--on); opacity: 1; }
+  .spaces i { width: 15px; height: 15px; border-radius: 4px; background: var(--c); }
+  .pop { position: fixed; z-index: 9; top: 50px; width: 268px; border-radius: 20px; padding: 16px; font-size: 14px; line-height: 1.4; color: #fff; background: rgb(var(--pill) / .72); }
+  .pop[hidden] { display: none; }
+  .pop h3 { font: 600 15px/1.3 -apple-system, system-ui, sans-serif; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, .2); }
+  .row { display: flex; justify-content: space-between; padding: 4px 0; } .row span { opacity: .78; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .toggles button { height: 40px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .13); cursor: pointer; font-weight: 500; font-size: 13px; }
+  .toggles button[aria-pressed=true] { background: var(--hi); color: var(--on); }
+  .pop label { display: grid; grid-template-columns: 78px 1fr; align-items: center; font-size: 13px; padding: 5px 0; }
+  .pop input { width: 100%; accent-color: var(--accent); }
+  .light .pill, .light .pop { background: rgba(255, 255, 255, .72); color: #16181f; }
+  .light button.pill:hover { background: rgba(255, 255, 255, .9); }
+  .light .pill svg, .light .pop svg { stroke: #2b4a75; }
+  .light .spaces button:hover, .light .toggles button { background: rgba(0, 0, 0, .09); }
+  .light .spaces button[aria-pressed=true], .light .toggles button[aria-pressed=true] { background: rgb(var(--pill)); color: #fff; }
+  .light .pop h3 { border-color: rgba(0, 0, 0, .18); }
+  .light .bar :focus-visible, .light .pop :focus-visible { outline-color: #16181f; }
+
+  /* Three desktops, side by side */
+  .stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; background: #000; }
+  .track { display: flex; height: 100%; gap: 60px; transform: translateX(calc(var(--at, 0) * (-100% - 60px))); transition: transform .75s cubic-bezier(.3, .75, .2, 1); }
+  .desk { flex: 0 0 100%; height: 100%; position: relative; background: var(--at-bg) center / cover; display: flex; align-items: flex-end; padding: 90px clamp(16px, 5vw, 72px) clamp(24px, 6vh, 64px); }
+  .d1 { --at-bg: url(great-wave.jpg); background-position: 50% 0; }
+  .d2 { --at-bg: url(red-fuji.jpg); background-position: 70% 30%; }
+  .d3 { --at-bg: url(horatii.jpg); background-position: 50% 25%; justify-content: flex-end; }
+  .dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  /* The title box of a woodblock print */
+  .title { background: #f5efdf; color: #1b2340; max-width: 600px; padding: clamp(24px, 3vw, 38px); outline: 1.5px solid #1b2340; outline-offset: -9px; box-shadow: 0 0 0 1.5px #1b2340; }
+  .title h1, .title h2 { font-size: clamp(42px, 5.6vw, 76px); line-height: .98; letter-spacing: -.02em; }
+  .title p { margin-top: 18px; max-width: 32em; }
+  .title .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 24px; }
+  .get { display: inline-block; background: #1b2748; color: #f5efdf; text-decoration: none; font-weight: 600; padding: 13px 24px; border-radius: 26px; }
+  .get:hover { background: #2c4a7c; }
+  .title .small { color: #474d63; margin-top: 14px; }
+  .link { background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .title :focus-visible { outline-color: #2c4a7c; }
+
+  main > section { padding-top: clamp(96px, 13vw, 168px); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 96px); align-items: center; }
+  .pair p { margin-top: 20px; max-width: 30em; }
+  .pair + .pair { margin-top: clamp(72px, 9vw, 120px); }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1.5px solid var(--line); transition: border-color .7s; }
+  .term { background: var(--deep); border-radius: 12px; border: 1px solid var(--line); font: 14px/1.75 ui-monospace, Menlo, monospace; padding: 16px 20px 20px; overflow-x: auto; white-space: pre; transition: background-color .7s, border-color .7s; }
+  .term b { font-weight: 400; transition: color .7s; }
+  .pick { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .pick button { width: 118px; padding: 0; border: 0; background: none; text-align: left; font-size: 14px; line-height: 1.3; cursor: pointer; }
+  .pick span { display: block; height: 78px; margin-bottom: 8px; background: center / cover; border: 1.5px solid var(--line); }
+  .pick button[aria-pressed=true] span { box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px var(--text); }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 48px; margin: 48px 0 0; }
+  dt { font: 25px/1.2 Marcellus, Georgia, serif; } dd { margin: 6px 0 0; color: var(--soft); font-size: 17px; }
+  ol { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 14px; } ol li { padding-left: 6px; }
+  .install .get, .install .get:hover { background: var(--text); color: var(--ground); margin-top: 26px; }
+  code { font: 14px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+  /* The profile of a cornice: a few steps, each a little smaller */
+  footer { margin-top: clamp(96px, 13vw, 168px); }
+  .steps i { display: block; margin-inline: auto; background: var(--line); transition: background-color .7s; }
+  .steps i:nth-child(1) { height: 14px; } .steps i:nth-child(2) { height: 7px; width: calc(100% - 28px); opacity: .75; } .steps i:nth-child(3) { height: 20px; width: calc(100% - 64px); opacity: .5; } .steps i:nth-child(4) { height: 5px; width: calc(100% - 88px); opacity: .35; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 36px; padding-block: 36px 48px; font-size: 16px; }
+
+  @media (max-width: 1080px) { .w3 { display: none !important; } }
+  @media (max-width: 760px) {
+    .w2 { display: none !important; }
+    .pair, dl { grid-template-columns: 1fr; }
+    .pair.flip figure { order: 2; }
+    .title { max-width: none; }
+    .title .small { font-size: 14px; }
+  }
+  @media (max-width: 420px) { .spaces i { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="bar" role="group" aria-label="A working copy of Cornice">
+  <div class="pill spaces" role="group" aria-label="Desktops">
+    <button data-desk="0" aria-pressed="true" aria-label="Desktop 1">1<i style="--c:#d8574a"></i><i style="--c:#e5b84a"></i></button>
+    <button data-desk="1" aria-pressed="false" aria-label="Desktop 2">2<i style="--c:#5a9bd8"></i></button>
+    <button data-desk="2" aria-pressed="false" aria-label="Desktop 3">3</button>
+  </div>
+  <button class="pill w2" data-pop="weather" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 17h7a2.5 2.5 0 1 1-2.5 2.5"/></svg>NE 13 km/h</button>
+  <span class="gap"></span>
+  <div class="pill w3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6m6-3.5V6M9 18v3.5M15 18v3.5M2.5 9H6m-3.5 6H6m12-6h3.5M18 15h3.5"/></svg><span id="cpu">7%</span></div>
+  <div class="pill w3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 2.5V6m8-3.5V6"/></svg><span id="date">Today</span></div>
+  <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="time">9:41 AM</span></div>
+  <button class="pill w2" data-pop="battery" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="3"/><path d="M22 10.5v3M5.5 10.5v3m3-3v3m3-3v3"/></svg>78%</button>
+  <button class="pill" data-pop="controls" aria-expanded="false" aria-label="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10m6 0h2M3 17h2m6 0h10"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg></button>
+</div>
+<div class="pop" id="weather" role="group" aria-label="Weather" hidden><h3>9°C and partly cloudy in Kyoto</h3><div class="row"><span>Feels like</span><b>7°C</b></div><div class="row"><span>Humidity</span><b>62%</b></div><div class="row"><span>Gusts</span><b>24 km/h</b></div><div class="row"><span>Sunset</span><b>4:52 PM</b></div></div>
+<div class="pop" id="battery" role="group" aria-label="Battery" hidden><h3>Battery</h3><div class="row"><span>Charge</span><b>78%</b></div><div class="row"><span>Time remaining</span><b>7:49 h</b></div></div>
+<div class="pop" id="controls" role="group" aria-label="Controls" hidden>
+  <div class="toggles"><button aria-pressed="true" data-t>Wi-Fi</button><button aria-pressed="true" data-t>Bluetooth</button><button aria-pressed="true" data-t id="dark">Dark mode</button><button aria-pressed="false" data-t>Caffeine</button></div>
+  <label>Brightness<input type="range" id="bright" min="25" max="100" value="100"></label><label>Volume<input type="range" value="55"></label>
+</div>
+
+<header class="stage">
+  <div class="track" id="track">
+    <div class="desk d1"><div class="title">
+      <h1>The bar that stays put</h1>
+      <p>Cornice is a Liquid Glass bar for the top of your Mac’s screen. It shows your desktops, the weather, the time and how your Mac is doing. Switch desktops and it doesn’t move.</p>
+      <div class="acts"><a class="get" href="Cornice.zip" download>Download for Mac</a><button class="link" data-desk="1">Switch to desktop 2</button></div>
+      <p class="small">Free, SIZE_MB MB. For macOS 26 or later on Apple silicon.</p>
+    </div></div>
+    <div class="desk d2" inert><div class="title">
+      <h2>See? Still there</h2>
+      <p>The windows slide away and the bar stands still. Its colours changed, because each of these paintings has its own palette.</p>
+      <div class="acts"><button class="link" data-desk="2">Switch to desktop 3</button><button class="link" data-desk="0">Back to desktop 1</button></div>
+    </div></div>
+    <div class="desk d3" inert><div class="title">
+      <h2>Go on, try the pills</h2>
+      <p>The bar up there is a small copy that runs in your browser. The button on the far right has a brightness slider that works on this page.</p>
+      <div class="acts"><button class="link" data-desk="0">Back to desktop 1</button></div>
+    </div></div>
+  </div>
+  <div class="dim" id="dim"></div>
+</header>
+
+<main>
+<section class="wrap">
+  <div class="pair">
+    <div><h2>One click for the rest</h2><p class="soft">The pill says there’s wind from the northeast. Click it for the temperature, the humidity, the sunset and the moon. Move the pointer away and it closes.</p></div>
+    <figure><img src="weather.jpg" width="1000" height="880" loading="lazy" alt="Cornice over Hokusai’s Red Fuji, with the weather for Kyoto open under the wind pill."></figure>
+  </div>
+  <div class="pair flip">
+    <figure><img src="controls.jpg" width="1000" height="560" loading="lazy" alt="The controls: Wi-Fi, Bluetooth, dark mode, caffeine, and sliders for brightness and volume."></figure>
+    <div><h2>Hide the menu bar, keep the switches</h2><p class="soft">Wi-Fi, Bluetooth, dark mode, brightness and volume are one click away. Caffeine keeps your Mac awake until you turn it off.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="pair">
+    <div><h2>Your terminal matches the painting</h2><p class="soft">Cornice has five palettes, three of them made for these paintings. It picks one by the name of your wallpaper file, or you choose. Then it writes the same colours for Ghostty, Warp, btop, fzf, lsd, atuin and Powerlevel10k.</p>
+      <div class="pick" role="group" aria-label="Wallpaper">
+        <button data-desk="0" aria-pressed="true"><span style="background-image:url(great-wave.jpg)"></span>The Great Wave</button>
+        <button data-desk="1" aria-pressed="false"><span style="background-image:url(red-fuji.jpg)"></span>Red Fuji</button>
+        <button data-desk="2" aria-pressed="false"><span style="background-image:url(horatii.jpg)"></span>Oath of the Horatii</button>
+      </div></div>
+    <div class="term" role="img" aria-label="A terminal in the colours of the chosen painting"><b style="color:var(--blue)">~/studio</b> <b style="color:var(--green)">main</b> <b style="color:var(--magenta)">❯</b> theme <span id="tname">great-wave</span>
+<b style="color:var(--soft)">wallpaper -&gt; ~/Pictures/Wallpapers/<span id="tfile">great-wave</span>.jpg</b>
+<b style="color:var(--soft)">theme -&gt; <span id="tout">great-wave</span></b>
+
+<b style="color:var(--blue)">~/studio</b> <b style="color:var(--green)">main</b> <b style="color:var(--magenta)">❯</b> git status --short
+<b style="color:var(--green)">A</b>  frieze.swift
+<b style="color:var(--yellow)">M</b>  column.swift
+<b style="color:var(--red)">D</b>  scaffold.swift</div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>What’s on the bar</h2>
+  <dl>
+    <div><dt>Desktops</dt><dd>Each one with the apps that are open on it. Click a number to go there.</dd></div>
+    <div><dt>Weather</dt><dd>Wind on the pill, the rest underneath.</dd></div>
+    <div><dt>Pull requests</dt><dd>How many are open in your GitHub organisation. Needs the GitHub command-line tool.</dd></div>
+    <div><dt>System</dt><dd>Temperature, memory and processor. They change colour when they climb.</dd></div>
+    <div><dt>Date, time and battery</dt><dd>With the time left before you need a charger.</dd></div>
+    <div><dt>Wi-Fi</dt><dd>Your address, router and DNS, ready to copy.</dd></div>
+  </dl>
+  <p class="soft" style="margin-top:44px;max-width:38em">Turn off any you don’t want. There’s no account and no tracking. Weather comes from Open-Meteo, and ipinfo.io finds your town unless you type in a place yourself.</p>
+</section>
+
+<section class="wrap install" id="install">
+  <div class="pair" style="align-items:start">
+    <div><h2>Put it up</h2><p class="soft">You need macOS 26 or later and a Mac with Apple silicon.</p><a class="get" href="Cornice.zip" download>Download for Mac</a><p class="soft small" style="margin-top:14px">Cornice VERSION, SIZE_MB MB</p></div>
+    <div>
+      <ol>
+        <li>Unzip the download and drag <b>Cornice</b> into <b>Applications</b>.</li>
+        <li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li>
+        <li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+        <li>Allow Cornice under <b>Accessibility</b> when it asks. It needs this to switch desktops and open the Apple menu.</li>
+        <li>In System Settings, set the menu bar to hide automatically, so the two don’t overlap.</li>
+      </ol>
+      <p class="soft small"><b>If you use a terminal:</b> Cornice replaces your colour files for the tools above, including <code>~/.config/lsd/colors.yaml</code>. Keep a copy if you made your own.</p>
+      <p class="soft small">To check the download, run <code>shasum -a 256 ~/Downloads/Cornice.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap"><span>A <i>cornice</i> is the moulding along the top of a wall. In Italian it’s also a picture frame.</span><a href="https://github.com/orlifera/cornice">Source on GitHub</a><span class="soft">Paintings by Hokusai and Jacques-Louis David. Not affiliated with Apple or GitHub.</span></div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  var root = document.documentElement, desks = all('.desk'), themes = ['', 'fuji', 'horatii'], names = ['great-wave', 'red-fuji', 'horatii'], light = false, open = null;
+
+  function look(n) { root.className = themes[n] + (light ? ' light' : ''); }
+  var at = 0;
+  function go(n, focus) {
+    at = n; $('track').style.setProperty('--at', n); look(n);
+    desks.forEach(function (d, i) { d.inert = i !== n; });
+    all('[data-desk][aria-pressed]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.desk === n); });
+    ['tname', 'tfile', 'tout'].forEach(function (id) { $(id).textContent = names[n]; });
+    if (focus) { var b = desks[n].querySelector('a, button'); if (b) b.focus({ preventScroll: true }); }
+  }
+  all('[data-desk]').forEach(function (b) { b.addEventListener('click', function () { shut(); go(+b.dataset.desk, !!b.closest('.desk')); }); });
+
+  // Popups
+  function shut() { if (open) { open.setAttribute('aria-expanded', 'false'); $(open.dataset.pop).hidden = true; open = null; } }
+  function place() { if (!open) return; var p = $(open.dataset.pop), r = open.getBoundingClientRect(); p.style.left = Math.max(12, Math.min(root.clientWidth - p.offsetWidth - 12, r.left + r.width / 2 - p.offsetWidth / 2)) + 'px'; }
+  all('[data-pop]').forEach(function (b) { b.addEventListener('click', function () { var same = open === b; shut(); if (!same) { open = b; b.setAttribute('aria-expanded', 'true'); $(b.dataset.pop).hidden = false; place(); } }); });
+  document.addEventListener('click', function (e) { if (open && !e.target.closest('.pop, [data-pop]')) shut(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { var b = open; shut(); b.focus(); } });
+  addEventListener('resize', place);
+
+  all('[data-t]').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); if (b.id === 'dark') { light = b.getAttribute('aria-pressed') !== 'true'; look(at); } }); });
+  $('bright').addEventListener('input', function (e) { $('dim').style.opacity = (100 - e.target.value) / 100; });
+
+  function tick() {
+    var n = new Date(); $('time').textContent = n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    $('date').textContent = n.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + n.toLocaleDateString('en-GB', { weekday: 'short' });
+  }
+  tick(); setInterval(tick, 1000); setInterval(function () { $('cpu').textContent = 4 + Math.floor(Math.random() * 14) + '%'; }, 4000);
+})();
+</script>
+</body>
+</html>
