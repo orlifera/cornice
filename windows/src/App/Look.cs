@@ -21,6 +21,8 @@ sealed record Look(Palette Palette, bool Dark, bool Glass)
     Brush Readable(uint c) => Brush(Rgb(Dark ? c : Core.Rgb.Dark(c)));
     public Brush Icon => Readable(Palette.Icon); public Brush Accent => Readable(Palette.Accent); public Brush Critical => Readable(Palette.Critical);
     public Brush Highlight => Brush(Rgb(Palette.Highlight)); public Brush OnHighlight => Brush(Rgb(Palette.OnHighlight));
+    /// Around the highlight: some are pale, and would be lost on light glass.
+    public Brush? Edge => Dark ? null : Brush(Rgb(Ink, 0.3));
     public Brush Of(Level l) => l switch { Level.Warning => Readable(Palette.Warning), Level.Critical => Critical, _ => Icon };
     uint Ink => Dark ? 0xffffffu : 0x16181fu;
     public Brush Text => Brush(Rgb(Ink)); public Brush Soft => Brush(Rgb(Ink, Dark ? 0.72 : 0.68)); public Brush Wash(double a) => Brush(Rgb(Ink, a));
@@ -71,5 +73,7 @@ sealed class Pad : Button
     public void Fill(UIElement content, Thickness inset, Brush? back, Brush wash, Brush? rim = null)
     {
         slot.Child = content; slot.Padding = inset; skin.Background = back; skin.BorderBrush = rim; skin.BorderThickness = new Thickness(rim == null ? 0 : 1); this.wash.Background = wash;
+        // A new inside doesn't tell the parts around it before the next layout, and until then they would answer with their old size.
+        for (DependencyObject? x = slot; x is UIElement u; x = x == this ? null : VisualTreeHelper.GetParent(x)) u.InvalidateMeasure();
     }
 }

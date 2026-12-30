@@ -58,7 +58,7 @@ static class Online
             var info = new ProcessStartInfo(gh) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true }; foreach (var a in new[] { "api", GitHub.Query(org), "--jq", ".total_count" }) info.ArgumentList.Add(a);
             using var p = Process.Start(info)!; using var limit = new CancellationTokenSource(30_000);
             try { var problem = p.StandardError.ReadToEndAsync(limit.Token); var text = await p.StandardOutput.ReadToEndAsync(limit.Token); await problem; await p.WaitForExitAsync(limit.Token);
-                if (p.ExitCode == 0 && org == Program.Store.State.GithubOrg && int.TryParse(text.Trim(), out var n)) { Requests = n; Bars.Refresh(); } } // offline: keep the last number
+                if (p.ExitCode == 0 && org == Program.Store.State.GithubOrg && int.TryParse(text.Trim(), out var n)) { Requests = n; Bars.Refresh(); } else if (p.ExitCode != 0) Host.Log($"no pull requests: gh ended with {p.ExitCode}"); } // offline: keep the last number
             catch (OperationCanceledException) { p.Kill(); }
         }
         catch (Exception e) { Host.Log($"no pull requests: {e.Message}"); }

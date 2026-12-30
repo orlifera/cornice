@@ -34,7 +34,12 @@ static class Program
     {
         Sample.Fill(); ThemeService.Check(); var look = Look.Now with { Glass = false };
         if (screen == "settings") { Shot.Save(SettingsWindow.Content(), 480, path); return; }
-        if (screen == "bar") { double w = double.TryParse(Host.Env("WIDTH"), out var x) ? x : 1440; var v = new BarView((_, _) => { }); v.Update(look, w, null); Shot.Save(v, w + 40, path); return; }
+        if (screen == "bar")
+        {
+            double w = double.TryParse(Host.Env("WIDTH"), out var x) ? x : 1440; var v = new BarView((_, _) => { }); v.Update(look, w, null); 
+            // A window can't be wider than the screen, so a wide bar is drawn smaller.
+            if (w > 960) Shot.Save(new Viewbox { Width = 960, Child = v }, 1000, path); else Shot.Save(v, w + 40, path); return;
+        }
         Shot.Save(new Border { Background = look.Card, Padding = new(16, 14, 16, 16), Child = Card.Content(Widgets.All.First(w => w.Id == screen), look) }, Card.Width + 40, path);
     }
 }

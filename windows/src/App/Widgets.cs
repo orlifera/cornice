@@ -48,7 +48,7 @@ static class Widgets
         var all = Ui.Line(2); void Part(string id, string name, UIElement e, double inset, Action a, Brush? back = null, double least = 24)
         {
             var p = new Pad(id, 24) { MinWidth = least, ToolTip = name, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(all.Children.Count == 0 ? 0 : 2, 0, 0, 0) }; AutomationProperties.SetName(p, name);
-            p.Fill(e, new Thickness(inset, 0, inset, 0), back, l.Wash(1)); p.Click += (_, _) => { Bars.CloseCard(); a(); }; all.Children.Add(p);
+            p.Fill(e, new Thickness(inset, 0, inset, 0), back, l.Wash(1), back == null ? null : l.Edge); p.Click += (_, _) => { Bars.CloseCard(); a(); }; all.Children.Add(p);
         }
         Part("start", "Start", Draw.Icon("", l.Text, 16, Icons.Start), 5, () => Native.Press(0x5B));
         foreach (var d in Spaces.All)
@@ -99,7 +99,7 @@ static class Widgets
         var tiles = new List<UIElement>(); void Tile(string id, string name, string icon, bool on, Action<bool> set)
         {
             var p = new Pad(id, 38) { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch }; AutomationProperties.SetName(p, $"{name}, {(on ? "on" : "off")}"); var ink = on ? l.OnHighlight : l.Text;
-            var face = Ui.Line(7, Draw.Icon(icon, ink, 18), Draw.Text(name, ink, 12.5)); face.HorizontalAlignment = HorizontalAlignment.Left; p.Fill(face, new Thickness(11, 0, 6, 0), on ? l.Highlight : l.Wash(0.09), on ? l.OnHighlight : l.Wash(1)); p.Click += (_, _) => { set(!on); Bars.Refresh(); }; tiles.Add(p);
+            var face = Ui.Line(7, Draw.Icon(icon, ink, 18), Draw.Text(name, ink, 12.5)); face.HorizontalAlignment = HorizontalAlignment.Left; p.Fill(face, new Thickness(11, 0, 6, 0), on ? l.Highlight : l.Wash(0.09), on ? l.OnHighlight : l.Wash(1), on ? l.Edge : null); p.Click += (_, _) => { set(!on); Bars.Refresh(); }; tiles.Add(p);
         }
         if (Controls.Wifi is { } w) Tile("wifi", "Wi-Fi", w ? "wifi" : "wifi-off", w, on => Controls.Switch(RadioKind.WiFi, on));
         if (Controls.Bluetooth is { } b) Tile("bluetooth", "Bluetooth", "bluetooth", b, on => Controls.Switch(RadioKind.Bluetooth, on));

@@ -50,8 +50,10 @@ $g.FillEllipse([System.Drawing.Brushes]::Coral, 620, -60, 200, 200); $g.FillElli
 [Win2]::Wallpaper($file); Start-Sleep 2
 $free = [Win2]::Work(); "work area at first: $free"
 
-[IO.File]::WriteAllText("$Out/gh.cmd", "@echo 4`r`n")
-$app = StartApp 'bar' '{"githubOrg":"example","place":{"lat":35,"lon":135.8,"name":"Kyoto"}}' @{ CORNICE_GH = "$Out/gh.cmd" }
+# Stands in for the GitHub tool, and answers only the question it should get.
+[IO.File]::WriteAllText("$Out/gh.cs", 'class P { static int Main(string[] a) { if (string.Join(" ", a) != "api search/issues?q=org:example+is:pr+is:open&per_page=1 --jq .total_count") return 1; System.Console.WriteLine(4); return 0; } }')
+& "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo "/out:$((Resolve-Path $Out).Path)\gh.exe" "$((Resolve-Path $Out).Path)\gh.cs"
+$app = StartApp 'bar' '{"githubOrg":"example","place":{"lat":35,"lon":135.8,"name":"Kyoto"}}' @{ CORNICE_GH = "$Out/gh.exe" }
 Check 'the bar opens' (Until 20 { BarOf $app }); Start-Sleep 5; Aside
 $bar = BarOf $app; $r = New-Object Win+Rect; [Win]::GetWindowRect($bar, [ref]$r) | Out-Null
 Check 'it lies along the top of the screen' ($r.Left -eq 0 -and $r.Top -eq 0 -and $r.Right -eq $wide -and $r.Bottom -eq 40) "$($r.Left),$($r.Top) to $($r.Right),$($r.Bottom)"
@@ -97,7 +99,10 @@ Check 'a maximised window starts right below the bar' ($e.Top -eq 40 -and $e.Bot
 $long = "$Out/A very long name for a page of notes about the frieze, the column and the scaffold.txt"; [IO.File]::WriteAllText($long, 'x'); $seen = [Win]::Of(0); Start-Process notepad.exe "`"$long`""
 $script:m = $null; Until 15 { $script:m = [Win]::Of(0) | Where-Object { $_ -notin $seen -and [Win]::Class($_) -eq 'Notepad' } | Select-Object -First 1; $script:m } | Out-Null; $m = $script:m; [Win]::MoveWindow($m, 300, 250, 500, 300, $true) | Out-Null; Front $m
 Check 'the title follows to another window' (Until 5 { (Says $app 'title') -like 'Window title: A very long name*Notepad' }) (Says $app 'title'); Picture 'long-title' | Out-Null
+$long = (Part $bar 'title').Current.BoundingRectangle.Width
 Front $n; Check 'and back again' (Until 5 { (Says $app 'title') -like '*Untitled - Notepad' }) (Says $app 'title')
+Start-Sleep 1; $short = (Part $bar 'title').Current.BoundingRectangle.Width; foreach ($k in 1..6) { Front $m; Front $n }; Start-Sleep 2; $now = (Part $bar 'title').Current.BoundingRectangle.Width
+Check 'the pill fits its title, also after quick changes' ($short -gt 100 -and $short -lt $long -and $now -eq $short) "$long, $short, $now"
 $x, $y = Middle (Part $bar 'time'); [Win]::Click($x, $y); Start-Sleep 1; Check 'a click on the bar leaves the window in front' ([Win]::GetForegroundWindow() -eq $n); Aside
 
 # Virtual desktops
