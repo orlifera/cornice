@@ -5,6 +5,11 @@ enum Level { case normal, warning, critical
     static func of(_ v: Int, warning: Int, critical: Int) -> Level { v >= critical ? .critical : v >= warning ? .warning : .normal }
 }
 
+extension Date {
+    /// When the clock shows its next minute.
+    var nextMinute: Date { Date(timeIntervalSinceReferenceDate: (timeIntervalSinceReferenceDate / 60).rounded(.down) * 60 + 60) }
+}
+
 struct Battery: Equatable {
     var percent: Int, plugged: Bool, minutes: Int? = nil
     var symbol: String { plugged ? "battery.100percent.bolt" : percent > 80 ? "battery.100percent" : percent > 60 ? "battery.75percent" : percent > 40 ? "battery.50percent" : percent > 20 ? "battery.25percent" : "battery.0percent" }

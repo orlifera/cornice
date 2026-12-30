@@ -12,7 +12,7 @@ import AppKit
         NSApp.mainMenu = Self.mainMenu()
         signal(SIGTERM, SIG_IGN); stop = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         stop?.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }; stop?.resume()
-        ThemeService.shared.start(); SpacesModel.shared.start(); SystemStats.shared.start(); NetworkModel.shared.start()
+        ThemeService.shared.start(); SpacesModel.shared.start(); Minute.shared.start(); SystemStats.shared.start(); NetworkModel.shared.start()
         WeatherModel.shared.start(); GitHubModel.shared.start(); Bars.shared.start()
         if customData == nil { Keys.ask() }
         #if DEBUG

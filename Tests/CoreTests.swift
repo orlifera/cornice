@@ -76,6 +76,10 @@ final class CoreTests: XCTestCase {
 
     // MARK: Readings
 
+    func testNextMinute() {
+        func t(_ s: Double) -> Date { Date(timeIntervalSinceReferenceDate: s) }
+        XCTAssertEqual(t(125).nextMinute, t(180)); XCTAssertEqual(t(179.999).nextMinute, t(180)); XCTAssertEqual(t(180).nextMinute, t(240), "on the minute, the next one"); XCTAssertEqual(t(-30).nextMinute, t(0))
+    }
     func testBattery() {
         XCTAssertEqual([85, 61, 41, 21, 20].map { Battery(percent: $0, plugged: false).symbol }, ["battery.100percent", "battery.75percent", "battery.50percent", "battery.25percent", "battery.0percent"])
         XCTAssertTrue(Battery(percent: 29, plugged: false).low); XCTAssertFalse(Battery(percent: 5, plugged: true).low)
