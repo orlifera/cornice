@@ -110,7 +110,7 @@ static class Front
             if (c is "Progman" or "WorkerW") Follow(IntPtr.Zero); else if (Windows.IsProgram(h)) Follow(h); // the Start menu and the like leave the title as it is
         }
         if (window == IntPtr.Zero || !Native.IsWindowVisible(window) || Native.IsIconic(window) || Native.IsCloaked(window)) { Title = null; Program = null; return; }
-        Title = Native.Title(window) is { Length: > 0 } t ? t : null; Program = Programs.Of(window);
+        Title = Native.Title(window).Trim() is { Length: > 0 } t ? t : null; Program = Programs.Of(window);
     }
     /// Hears from that one window when its title or place changes.
     static void Follow(IntPtr h)

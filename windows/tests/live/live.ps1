@@ -14,6 +14,7 @@ public static class Win2 {
   public static void Wallpaper(string file) { SystemParametersInfo(0x14, 0, file, 3); }
   /// The edges that are seen, without the shadow.
   public static Rect Edges(IntPtr h) { Rect r; DwmGetWindowAttribute(h, 9, out r, 16); return r; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SetWindowText(IntPtr h, string s);
   public static bool Cloaked(IntPtr h) { int c; DwmGetWindowAttribute(h, 14, out c, 4); return c != 0; }
   public static void Post(string name) { PostMessage((IntPtr)0xffff, RegisterWindowMessage(name), IntPtr.Zero, IntPtr.Zero); }
 }
@@ -103,6 +104,11 @@ $long = (Part $bar 'title').Current.BoundingRectangle.Width
 Front $n; Check 'and back again' (Until 5 { (Says $app 'title') -like '*Untitled - Notepad' }) (Says $app 'title')
 Start-Sleep 1; $short = (Part $bar 'title').Current.BoundingRectangle.Width; foreach ($k in 1..6) { Front $m; Front $n }; Start-Sleep 2; $now = (Part $bar 'title').Current.BoundingRectangle.Width
 Check 'the pill fits its title, also after quick changes' ($short -gt 100 -and $short -lt $long -and $now -eq $short) "$long, $short, $now"
+# Short titles, one under the other in a picture: none may end in dots.
+$wides = @{}; $sheet = New-Object System.Drawing.Bitmap 500, 240; $g = [System.Drawing.Graphics]::FromImage($sheet); $i = 0
+foreach ($s in 'Default', 'Default ', "Default`t", 'Hi', 'Mail - Inbox', 'Fjord, Tail & Wave') { [Win2]::SetWindowText($n, $s) | Out-Null; Start-Sleep 3; $wides[$s] = (Part $bar 'title').Current.BoundingRectangle.Width; $s2 = Picture 'now'; $g.DrawImage($s2, (New-Object System.Drawing.Rectangle 0, ($i * 40), 500, 40), (New-Object System.Drawing.Rectangle 0, 0, 500, 40), 'Pixel'); $s2.Dispose(); $i++; "        '$s' is $($wides[$s]) wide, says '$(Says $app 'title')'" }
+$g.Dispose(); $sheet.Save("$Out/short-titles.png"); $sheet.Dispose(); [Win2]::SetWindowText($n, 'Untitled - Notepad') | Out-Null; Start-Sleep 3
+Check 'spaces after a title take no room' ($wides['Default '] -eq $wides['Default'] -and $wides['Default'] -gt $wides['Hi'])
 $x, $y = Middle (Part $bar 'time'); [Win]::Click($x, $y); Start-Sleep 1; Check 'a click on the bar leaves the window in front' ([Win]::GetForegroundWindow() -eq $n); Aside
 
 # Virtual desktops
@@ -172,4 +178,5 @@ $bar = BarOf $app; [Win]::GetWindowRect($bar, [ref]$r) | Out-Null; Check 'at the
 RightClick 'time'; [Win]::Keys(0x26); Start-Sleep -Milliseconds 400; [Win]::Keys(0x0D); $app.WaitForExit(8000) | Out-Null; Check 'and quitting gives it back' (Until 5 { [Win2]::Work().Top -eq $free.Top }) "$([Win2]::Work())"
 foreach ($h in $n, $m) { [Win]::ShowWindow($h, 6) | Out-Null }
 LikeAPerson
+[Win]::Of(0) | Where-Object { [Win]::Class($_) -like 'CASCADIA*' } | ForEach-Object { $s = [Win]::Title($_); "        title of Terminal: '$s' = $(($s.ToCharArray() | ForEach-Object { [int]$_ }) -join ' ')" }
 Finish
