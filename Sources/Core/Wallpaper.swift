@@ -53,12 +53,11 @@ enum Wallpaper {
     }
 
     /// Waits until the store has caught up with a wallpaper that was just set, then copies it to every Space.
-    static func syncEverySpace(to file: String, wait: TimeInterval = 6) throws -> Int {
+    static func syncEverySpace(to file: String, in store: URL = store, wait: TimeInterval = 6) throws -> Int {
         let end = Date.now.addingTimeInterval(wait)
         var s = read(store) ?? [:]
-        while true {
-            var here = false; walk(&s) { if path($0) == file { here = true }; return nil }
-            if here { break }
+        func recorded() -> Bool { var here = false; walk(&s) { if path($0) == file { here = true }; return nil }; return here }
+        while !recorded() {
             // Without the new picture in the store, a sync would spread an old one.
             if Date.now > end { throw CocoaError(.fileReadUnknown, userInfo: [NSLocalizedDescriptionKey: "macOS did not record the new wallpaper"]) }
             Thread.sleep(forTimeInterval: 0.15); s = read(store) ?? [:]

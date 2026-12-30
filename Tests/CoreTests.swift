@@ -106,4 +106,46 @@ final class CoreTests: XCTestCase {
         try Data("oops".utf8).write(to: file); XCTAssertEqual(Store(folder: dir).state, AppState())
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path + ".damaged"))
     }
+    func testAnEmptySettingsFileKeepsEveryDefault() throws { XCTAssertEqual(try JSONDecoder().decode(AppState.self, from: Data("{}".utf8)), AppState()) }
+    func testChangesAreAnnouncedOnce() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: dir) }
+        let bar = Store(folder: dir), command = Store(folder: dir); var told = 0; bar.onChange.append { told += 1 }
+        bar.update { $0.theme = "horatii" }; bar.update { $0.theme = "horatii" }; XCTAssertEqual(told, 1)
+        command.update { $0.theme = "red-fuji" }; bar.reload(); bar.reload(); XCTAssertEqual(told, 2, "the theme command reaches the bar"); XCTAssertEqual(bar.state.theme, "red-fuji")
+    }
+    func testExportWritesOnlyWhatChanged() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: home) }
+        let p = Palette.named("horatii")!, files = ThemeExport.files(p); try ThemeExport.write(p, home: home)
+        for (path, text) in files { XCTAssertEqual(try String(contentsOf: home.appendingPathComponent(path), encoding: .utf8), text, path) }
+        let long = Date(timeIntervalSince1970: 1000), name = home.appendingPathComponent(".config/theme/current-name"), lsd = home.appendingPathComponent(".config/lsd/colors.yaml")
+        try "edited".write(to: lsd, atomically: true, encoding: .utf8); for u in [name, lsd] { try FileManager.default.setAttributes([.modificationDate: long], ofItemAtPath: u.path) }
+        try ThemeExport.write(p, home: home); func date(_ u: URL) throws -> Date? { try FileManager.default.attributesOfItem(atPath: u.path)[.modificationDate] as? Date }
+        XCTAssertEqual(try date(name), long, "an unchanged file is left alone"); XCTAssertNotEqual(try date(lsd), long); XCTAssertEqual(try String(contentsOf: lsd, encoding: .utf8), files[".config/lsd/colors.yaml"])
+    }
+    func testSyncEverySpace() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at: d) }; try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let store = d.appendingPathComponent("Index.plist"); var never = desktop("old.jpg", 0); never["LastSet"] = nil
+        let s: [String: Any] = ["Displays": ["b": ["Desktop": never], "a": ["Desktop": desktop("new.jpg", 5)], "odd": 7], "Spaces": ["1": ["Default": ["Desktop": never]], "odd": "x"]], raw = try PropertyListSerialization.data(fromPropertyList: s, format: .binary, options: 0)
+        XCTAssertNil(Wallpaper.current(in: store)); XCTAssertThrowsError(try Wallpaper.syncEverySpace(to: "/w/new.jpg", in: store, wait: 0))
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { try? raw.write(to: store, options: .atomic) }
+        XCTAssertEqual(try Wallpaper.syncEverySpace(to: "/w/new.jpg", in: store, wait: 20), 2, "it waits until macOS has written the new picture"); XCTAssertEqual(Wallpaper.current(in: store), "/w/new.jpg")
+        let kept = try FileManager.default.contentsOfDirectory(atPath: d.path).filter { $0.contains(".bak-") }; XCTAssertEqual(kept.count, 1); XCTAssertEqual(try Data(contentsOf: d.appendingPathComponent(kept[0])), raw)
+        let after = try Data(contentsOf: store); XCTAssertThrowsError(try Wallpaper.syncEverySpace(to: "/w/other.jpg", in: store, wait: 0)); XCTAssertEqual(try Wallpaper.syncEverySpace(to: "/w/new.jpg", in: store, wait: 0), 0); XCTAssertEqual(try Data(contentsOf: store), after)
+        XCTAssertEqual((Wallpaper.read(store)?["Displays"] as? [String: Any])?["odd"] as? Int, 7)
+    }
+    func testOneWallpaperForAllDisplays() {
+        XCTAssertEqual(Wallpaper.current(["AllSpacesAndDisplays": ["Desktop": desktop("a.jpg", 1)]]), "/w/a.jpg")
+        XCTAssertNil(Wallpaper.current(["AllSpacesAndDisplays": ["Desktop": ["Content": ["Shuffle": "none"]]]]))
+    }
+    func testAddresses() throws {
+        let q = try XCTUnwrap(URLComponents(url: Weather.url(Place(lat: 41.9, lon: -12.5, name: "X")), resolvingAgainstBaseURL: false)); XCTAssertEqual(q.host, "api.open-meteo.com")
+        let v = Dictionary(uniqueKeysWithValues: (q.queryItems ?? []).map { ($0.name, $0.value ?? "") }); XCTAssertEqual(v["latitude"], "41.9"); XCTAssertEqual(v["longitude"], "-12.5"); XCTAssertEqual(v["timezone"], "auto"); XCTAssertNil(v["name"], "the name of the place is not sent")
+        XCTAssertEqual(GitHub.query("acme"), "search/issues?q=org:acme+is:pr+is:open&per_page=1")
+    }
+    func testWeatherWithoutUVOrSunTimes() throws {
+        let w = try Weather.parse(Data(#"{"current":{"temperature_2m":1,"apparent_temperature":1,"relative_humidity_2m":1,"weather_code":0,"is_day":1,"wind_speed_10m":1,"wind_direction_10m":1,"wind_gusts_10m":1},"daily":{}}"#.utf8))
+        XCTAssertEqual(w.uv, 0); XCTAssertNil(w.uvMax); XCTAssertEqual([w.sunrise, w.sunset], ["—", "—"])
+        for code in [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99] { for day in [true, false] { XCTAssertNotEqual(Weather.condition(code, day: day).text, "Unknown", "\(code)") } }
+        XCTAssertEqual(Weather.condition(4, day: true).text, "Unknown")
+    }
 }
