@@ -4,7 +4,7 @@
 
 **[cornice-app.netlify.app](https://cornice-app.netlify.app/)**
 
-A bar for the top of the Mac's screen, made of Liquid Glass pills. A native Swift app for macOS 26 and later on Apple silicon, for use with the menu bar set to hide automatically. It is an alternative to SketchyBar for people who would rather not write a config.
+A bar for the top of the Mac's screen, made of Liquid Glass pills. A native Swift app for macOS 26 and later on Apple silicon, for use with the menu bar set to hide automatically. There is a [version for Windows 11](docs/windows.md) too, in beta. It is an alternative to SketchyBar for people who would rather not write a config.
 
 ![The bar over The Great Wave, with the controls open](docs/images/bar.png)
 
@@ -22,6 +22,8 @@ Then allow Cornice in System Settings > Privacy & Security > Accessibility. It i
 Turn on "Open at login" in Settings, or run `/Applications/Cornice.app/Contents/MacOS/Cornice login on`.
 
 Right-click a pill for the theme, Settings and Quit. Opening the app again also shows Settings.
+
+For Windows, see [Cornice for Windows](docs/windows.md).
 
 ## Settings
 
