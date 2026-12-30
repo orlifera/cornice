@@ -105,9 +105,12 @@ Front $n; Check 'and back again' (Until 5 { (Says $app 'title') -like '*Untitled
 Start-Sleep 1; $short = (Part $bar 'title').Current.BoundingRectangle.Width; foreach ($k in 1..6) { Front $m; Front $n }; Start-Sleep 2; $now = (Part $bar 'title').Current.BoundingRectangle.Width
 Check 'the pill fits its title, also after quick changes' ($short -gt 100 -and $short -lt $long -and $now -eq $short) "$long, $short, $now"
 # Short titles, one under the other in a picture: none may end in dots.
-$wides = @{}; $sheet = New-Object System.Drawing.Bitmap 500, 240; $g = [System.Drawing.Graphics]::FromImage($sheet); $i = 0
-foreach ($s in 'Default', 'Default ', "Default`t", 'Hi', 'Mail - Inbox', 'Fjord, Tail & Wave') { [Win2]::SetWindowText($n, $s) | Out-Null; Start-Sleep 3; $wides[$s] = (Part $bar 'title').Current.BoundingRectangle.Width; $s2 = Picture 'now'; $g.DrawImage($s2, (New-Object System.Drawing.Rectangle 0, ($i * 40), 500, 40), (New-Object System.Drawing.Rectangle 0, 0, 500, 40), 'Pixel'); $s2.Dispose(); $i++; "        '$s' is $($wides[$s]) wide, says '$(Says $app 'title')'" }
+$wides = @{}; $cut = @(); $sheet = New-Object System.Drawing.Bitmap 500, 240; $g = [System.Drawing.Graphics]::FromImage($sheet); $i = 0
+foreach ($s in 'Default', 'Default ', "Default`t", 'Hi', 'Mail - Inbox', 'Fjord, Tail & Wave') { [Win2]::SetWindowText($n, $s) | Out-Null; Start-Sleep 3; $wides[$s] = (Part $bar 'title').Current.BoundingRectangle.Width; $s2 = Picture 'now'
+  $right = [int](Part $bar 'title').Current.BoundingRectangle.Right - 11; $ink = 0; foreach ($x in ($right - 9)..($right - 1)) { foreach ($y in 16..21) { if ($s2.GetPixel($x, $y).GetBrightness() -lt 0.45) { $ink++ } } }; if ($ink -lt 3 -or $ink -gt 45) { $cut += "$s ($ink)" } # dots are lower than letters
+  $g.DrawImage($s2, (New-Object System.Drawing.Rectangle 0, ($i * 40), 500, 40), (New-Object System.Drawing.Rectangle 0, 0, 500, 40), 'Pixel'); $s2.Dispose(); $i++; "        '$s' is $($wides[$s]) wide, says '$(Says $app 'title')'" }
 $g.Dispose(); $sheet.Save("$Out/short-titles.png"); $sheet.Dispose(); [Win2]::SetWindowText($n, 'Untitled - Notepad') | Out-Null; Start-Sleep 3
+Check 'titles that fit are whole' ($cut.Count -eq 0) "cut: $($cut -join ', ')"
 Check 'spaces after a title take no room' ($wides['Default '] -eq $wides['Default'] -and $wides['Default'] -gt $wides['Hi'])
 $x, $y = Middle (Part $bar 'time'); [Win]::Click($x, $y); Start-Sleep 1; Check 'a click on the bar leaves the window in front' ([Win]::GetForegroundWindow() -eq $n); Aside
 

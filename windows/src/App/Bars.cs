@@ -32,7 +32,7 @@ sealed class BarView : Canvas
             var pill = p.Pill ?? Make(w); if (pill.Visibility != Visibility.Visible) { pill.Visibility = Visibility.Visible; change = true; } // hidden ones have no size
             pill.Fill(w.Face(look), w.Parts ? new Thickness(4, 0, 4, 0) : new Thickness(11, 0, 11, 0), look.Pill, look.Wash(1), look.Rim);
             AutomationProperties.SetName(pill, says.Length == 0 || w.Parts ? w.Name : $"{w.Name}: {says}"); pill.ToolTip = w.Parts ? null : w.Id == "title" ? says : w.Name;
-            pill.Width = double.NaN; pill.Measure(new Size(double.PositiveInfinity, Layout.Pill)); double wide = Math.Ceiling(pill.DesiredSize.Width); pills[w.Id] = (pill, key, wide); change |= p.Pill == null || p.Wide != wide; pill.Width = At.TryGetValue(w.Id, out var a) ? a.Width : wide;
+            pill.Width = double.NaN; pill.Measure(new Size(double.PositiveInfinity, Layout.Pill)); double wide = Math.Ceiling(pill.DesiredSize.Width) + (w.Shrinks ? 1 : 0); /* sizes are rounded, also down, and a title a hair too wide would end in dots */ pills[w.Id] = (pill, key, wide); change |= p.Pill == null || p.Wide != wide; pill.Width = At.TryGetValue(w.Id, out var a) ? a.Width : wide;
         }
         if (change) Arrange(width);
     }

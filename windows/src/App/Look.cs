@@ -49,7 +49,8 @@ static class Draw
         Text = s, Foreground = brush, FontSize = size, FontFamily = Ui.Font, FontWeight = strong ? FontWeights.SemiBold : FontWeights.Medium, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
     };
     /// A symbol and a word: what most pills are made of.
-    public static FrameworkElement Label(string icon, string? text, Brush tint, Look look) => text == null ? Icon(icon, tint) : Ui.Line(6, Icon(icon, tint), Text(text, look.Text));
+    public static FrameworkElement Label(string icon, string? text, Brush tint, Look look) => text == null ? Icon(icon, tint) : Ui.Line(6, Icon(icon, tint), Whole(Text(text, look.Text)));
+    static TextBlock Whole(TextBlock t) { t.TextTrimming = TextTrimming.None; return t; }
 }
 
 /// A button without a look of its own: a rounded shape that gets lighter under the pointer. It never takes the keyboard.
