@@ -1,0 +1,14 @@
+{
+  "app": "build/Build/Products/Debug/Cornice.app/Contents/MacOS/Cornice",
+  "env": {"CORNICE_DATA": "$DATA", "CORNICE_SNAPSHOT": "$OUT", "SHOT_TIME": "2026-05-13T08:12:00Z"},
+  "shots": [
+    {"name": "bar-dark", "env": {"SHOT_LOOK": "dark", "CORNICE_SCREEN": "bar"}, "files": {"state.json": {"theme": "great-wave"}}},
+    {"name": "bar-light", "env": {"SHOT_LOOK": "light", "CORNICE_SCREEN": "bar"}, "files": {"state.json": {"theme": "red-fuji"}}},
+    {"name": "bar-fewer-widgets", "env": {"SHOT_LOOK": "dark", "CORNICE_SCREEN": "bar"}, "files": {"state.json": {"theme": "horatii", "hidden": ["github", "stats", "date", "wifi"]}}},
+    {"name": "popup-weather", "env": {"SHOT_LOOK": "dark", "CORNICE_SCREEN": "weather"}, "files": {"state.json": {"theme": "great-wave"}}},
+    {"name": "popup-wifi", "env": {"SHOT_LOOK": "light", "CORNICE_SCREEN": "wifi"}, "files": {"state.json": {"theme": "tago-bay"}}},
+    {"name": "popup-battery", "env": {"SHOT_LOOK": "dark", "CORNICE_SCREEN": "battery"}, "files": {"state.json": {"theme": "catppuccin"}}},
+    {"name": "popup-controls", "env": {"SHOT_LOOK": "light", "CORNICE_SCREEN": "control"}, "files": {"state.json": {"theme": "red-fuji"}}},
+    {"name": "settings-light", "env": {"SHOT_LOOK": "light", "CORNICE_SCREEN": "settings"}, "files": {"state.json": {"theme": "red-fuji", "place": {"lat": 35, "lon": 135.8, "name": "Kyoto"}}}}
+  ]
+}

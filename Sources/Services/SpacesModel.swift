@@ -41,7 +41,7 @@ import Observation
 
 /// Key presses and menus of other apps. Both need Accessibility access.
 @MainActor enum Keys {
-    static var allowed: Bool { AXIsProcessTrusted() }
+    static var allowed: Bool { sampling || AXIsProcessTrusted() }
     /// Shows the system's request when access is missing.
     @discardableResult static func ask() -> Bool { AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
     static func press(_ key: CGKeyCode, _ flags: CGEventFlags) {

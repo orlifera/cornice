@@ -10,12 +10,16 @@ import AppKit
             MainActor.assumeIsolated { try? handle(words).write(toFile: customData + "/debug.txt", atomically: true, encoding: .utf8) }
         }
     }
+    /// Made-up readings everywhere, instead of this Mac's.
+    static func sample() {
+        sampling = true; SpacesModel.shared.sample(); NetworkModel.shared.sample(); WeatherModel.shared.sample(); GitHubModel.shared.sample(); SystemStats.shared.sample(); Controls.shared.sample()
+    }
     private static func handle(_ w: [String]) -> String {
         switch w.first {
         case "popup": Bars.shared.open(w[1])
         case "close": Bars.shared.closePopup()
         case "settings": SettingsWindow.show()
-        case "sample": sampling = true; SpacesModel.shared.sample(); NetworkModel.shared.sample(); WeatherModel.shared.sample(); GitHubModel.shared.sample()
+        case "sample": sample()
         case "raise": Bars.shared.raise()
         case "theme": store.update { $0.theme = w[1] }
         default: break

@@ -6,6 +6,9 @@ import AppKit
     func applicationDidFinishLaunching(_ n: Notification) {
         if customData == nil, let id = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0 != .current }) { NSApp.terminate(nil); return }
+        #if DEBUG
+        if let p = ProcessInfo.processInfo.environment["CORNICE_SNAPSHOT"], customData != nil { Snapshot.take(to: p); return }
+        #endif
         NSApp.mainMenu = Self.mainMenu()
         signal(SIGTERM, SIG_IGN); stop = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         stop?.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }; stop?.resume()

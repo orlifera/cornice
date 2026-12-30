@@ -13,6 +13,14 @@ nonisolated(unsafe) var sampling = false
 let sampling = false
 #endif
 
+/// The time, except in the pictures for the tests, where it stands still.
+var clock: Date {
+    #if DEBUG
+    if let t = Shot.time { return t }
+    #endif
+    return .now
+}
+
 /// Main thread only.
 enum Fmt {
     private static var made: [String: DateFormatter] = [:]

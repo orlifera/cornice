@@ -16,6 +16,9 @@ import Observation
         every(2) { [weak self] in self?.readCPU() }; every(5) { [weak self] in self?.readMemory() }; every(10) { [weak self] in self?.readTemperature() }; every(60) { [weak self] in self?.readBattery() }
         if let s = IOPSNotificationCreateRunLoopSource({ _ in MainActor.assumeIsolated { SystemStats.shared.readBattery() } }, nil)?.takeRetainedValue() { CFRunLoopAddSource(CFRunLoopGetMain(), s, .commonModes) }
     }
+    #if DEBUG
+    func sample() { cpu = 23; memory = (61, 9.8); temperature = 78; battery = Battery(percent: 64, plugged: false, minutes: 312) }
+    #endif
     private func readCPU() {
         var i = host_cpu_load_info(), n = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.size / MemoryLayout<integer_t>.size)
         let ok = withUnsafeMutablePointer(to: &i) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { host_statistics(host, HOST_CPU_LOAD_INFO, $0, &n) } }
@@ -40,6 +43,7 @@ import Observation
         Task { let t = await Task.detached(priority: .utility) { Thermometer.shared.read() }.value.map { Int($0.rounded()) }; if t != temperature { temperature = t } }
     }
     func readBattery() {
+        guard !sampling else { return }
         guard let blob = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(), let list = IOPSCopyPowerSourcesList(blob)?.takeRetainedValue() as? [CFTypeRef] else { return }
         let b = list.lazy.compactMap { s -> Battery? in
             guard let d = IOPSGetPowerSourceDescription(blob, s)?.takeUnretainedValue() as? [String: Any], d[kIOPSTypeKey] as? String == kIOPSInternalBatteryType, let c = d[kIOPSCurrentCapacityKey] as? Int, let m = d[kIOPSMaxCapacityKey] as? Int, m > 0 else { return nil }

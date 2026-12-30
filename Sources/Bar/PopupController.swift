@@ -12,13 +12,14 @@ import SwiftUI
     init(id: String, name: String, pill: PillController, content: AnyView) {
         self.id = id; self.pill = pill; panel.radius = 20; panel.setAccessibilityLabel(name)
         panel.glassFrame = CGRect(x: 0, y: 0, width: Self.width, height: 200)
-        panel.host(VStack(alignment: .leading, spacing: 8) { content }.font(.system(size: 13)).padding(16).frame(width: Self.width)
+        panel.host(Self.card(content)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak self] h in self?.resized(h) }.frame(maxHeight: .infinity, alignment: .top).background(Shade(radius: 20)))
         if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { _ in MainActor.assumeIsolated { Bars.shared.closePopup() } }) { monitors.append(m) }
         if let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { e in guard e.keyCode == 53 else { return e }; MainActor.assumeIsolated { Bars.shared.closePopup() }; return nil }) { monitors.append(m) }
         let t = Timer(timeInterval: 0.15, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.follow() } }; RunLoop.main.add(t, forMode: .common); watch = t
         panel.contentView?.layoutSubtreeIfNeeded()
     }
+    static func card(_ content: AnyView) -> some View { VStack(alignment: .leading, spacing: 8) { content }.font(.system(size: 13)).padding(16).frame(width: width) }
     private func resized(_ h: CGFloat) {
         guard h > 0, h != height else { return }
         let first = height == 0; height = h

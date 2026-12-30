@@ -3,11 +3,12 @@ import SwiftUI
 
 @MainActor enum SettingsWindow {
     private static var window: NSWindow?
+    static func make() -> NSWindow {
+        let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 460, height: 600), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        w.title = "Cornice"; w.isReleasedWhenClosed = false; w.contentView = NSHostingView(rootView: SettingsView()); w.center(); return w
+    }
     static func show() {
-        if window == nil {
-            let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 460, height: 600), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-            w.title = "Cornice"; w.isReleasedWhenClosed = false; w.contentView = NSHostingView(rootView: SettingsView()); w.center(); window = w
-        }
+        if window == nil { window = make() }
         NSApp.activate(); window?.makeKeyAndOrderFront(nil)
     }
 }

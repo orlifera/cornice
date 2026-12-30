@@ -11,6 +11,10 @@ import Observation
     nonisolated static func current() -> Palette { Palette.resolve(store.state.theme, wallpaper: Wallpaper.current(), tavolozza: try? Data(contentsOf: tavolozza)) }
     private(set) var palette = Palette.named(Palette.fallback)!
 
+    #if DEBUG
+    /// The palette from the settings, without telling the terminal.
+    func sample() { palette = Self.current() }
+    #endif
     func start() {
         palette = Self.current(); export()
         store.onChange.append { [weak self] in self?.check() }

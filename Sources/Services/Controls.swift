@@ -15,7 +15,11 @@ import Observation
     private(set) var brightness: Double?
     @ObservationIgnored private var hold: IOPMAssertionID = 0
 
+    #if DEBUG
+    func sample() { bluetooth = true; dark = false; volume = 0.55; brightness = 0.8 }
+    #endif
     func read() {
+        guard !sampling else { return }
         bluetooth = bluetoothPower() == 1; dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         volume = Volume.get(); brightness = Brightness.get()
     }

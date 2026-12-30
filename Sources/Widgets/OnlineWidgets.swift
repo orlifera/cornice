@@ -7,7 +7,7 @@ import SwiftUI
     private struct Card: View {
         var body: some View {
             if let w = WeatherModel.shared.weather {
-                let moon = Weather.moon(.now)
+                let moon = Weather.moon(clock)
                 Themed { look in
                     HStack(spacing: 10) {
                         Image(systemName: w.symbol).font(.system(size: 24)).foregroundStyle(look.icon).accessibilityHidden(true)

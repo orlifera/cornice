@@ -22,7 +22,7 @@ import SwiftUI
     static let time = WidgetInfo(id: "time", name: "Time", symbol: "clock.fill", right: true, click: {}, face: { AnyView(Face(symbol: "clock.fill", pattern: "h:mm a")) })
     private struct Face: View {
         let symbol: String, pattern: String
-        var body: some View { TimelineView(.everyMinute) { _ in Themed { PillLabel(symbol, Fmt.date(.now, pattern), $0.icon) } } }
+        var body: some View { TimelineView(.everyMinute) { _ in Themed { PillLabel(symbol, Fmt.date(clock, pattern), $0.icon) } } }
     }
 }
 
