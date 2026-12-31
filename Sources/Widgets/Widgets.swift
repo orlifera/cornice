@@ -16,7 +16,7 @@ struct WidgetInfo: Identifiable {
 
 /// In the order they appear, left to right.
 @MainActor enum Widgets {
-    static let all: [WidgetInfo] = [SpacesWidget.info, WeatherWidget.info, GitHubWidget.info, ChecksWidget.info, ClaudeWidget.info, StatsWidget.info, ClockWidgets.date, ClockWidgets.time, WifiWidget.info, BatteryWidget.info, ControlWidget.info]
+    static let all: [WidgetInfo] = [SpacesWidget.info, WeatherWidget.info, GitHubWidget.info, ChecksWidget.info, StatsWidget.info, ClockWidgets.date, ClockWidgets.time, WifiWidget.info, BatteryWidget.info, ControlWidget.info]
 }
 
 // MARK: Pieces

@@ -163,28 +163,4 @@ final class CoreTests: XCTestCase {
         for bad in ["", "[]", #"{"errors":[]}"#] { XCTAssertNil(GitHub.failing(Data(bad.utf8)), bad) }
         XCTAssertTrue(GitHub.checks.contains("statusCheckRollup"))
     }
-    func testClaudeSessions() throws {
-        func file(_ id: String, _ state: String, pid: Any = 500, turn: String? = nil, event: String? = "2026-01-05T10:00:00.000Z", folder: String = "/work/shop", first: String = "") -> Data {
-            var o: [String: Any] = ["id": id, "stato": state, "pid": pid, "cartella": folder, "primaIstruzione": first, "app": "com.example.term"]
-            o["inizioTurno"] = turn; o["ultimoEvento"] = event; return try! JSONSerialization.data(withJSONObject: o)
-        }
-        let at = { (s: String) in ISO8601DateFormatter().date(from: s)! }
-        let ask = try XCTUnwrap(ClaudeSession.parse(file("a", "permesso", first: "fix the cart")))
-        XCTAssertEqual(ask, ClaudeSession(id: "a", state: .asking, folder: "/work/shop", app: "com.example.term", pid: 500, first: "fix the cart", since: at("2026-01-05T10:00:00Z")))
-        XCTAssertEqual(ask.name, "shop"); XCTAssertEqual(ClaudeSession.parse(file("q", "domanda"))?.state, .asking); XCTAssertEqual(ClaudeSession.parse(file("r", "pronta"))?.state, .idle)
-        let work = try XCTUnwrap(ClaudeSession.parse(file("w", "lavora", turn: "2026-01-05T09:30:00.000Z"))), done = try XCTUnwrap(ClaudeSession.parse(file("d", "aspetta", event: "2026-01-05T09:00:00.000Z", folder: "/")))
-        XCTAssertEqual(work.since, at("2026-01-05T09:30:00Z"), "a working session counts from the start of its turn"); XCTAssertNil(work.first); XCTAssertEqual(done.name, "Session")
-        let late = try XCTUnwrap(ClaudeSession.parse(file("l", "aspetta", event: nil, folder: ""))); XCTAssertNil(late.since); XCTAssertEqual(late.name, "Session")
-        for bad in [Data("oops".utf8), Data("[]".utf8), file("", "lavora"), file("x", "nuovo"), file("x", "lavora", pid: 1), file("x", "lavora", pid: "7"), file("x", "lavora", pid: 99_999_999_999)] { XCTAssertNil(ClaudeSession.parse(bad)) }
-
-        XCTAssertEqual(ClaudeSession.parse(Data(#"{"id":"n","stato":"pronta","pid":9}"#.utf8)), ClaudeSession(id: "n", state: .idle, folder: "", app: nil, pid: 9, first: nil, since: nil))
-        var later = late; later.id = "m"
-        let all = [late, done, work, ask]
-        XCTAssertEqual(Claude.sorted(all).map(\.id), ["a", "w", "d", "l"], "who asks first, and the one without a time last in its group")
-        XCTAssertEqual(Claude.sorted([later, late, done]).map(\.id), ["d", "l", "m"])
-        XCTAssertEqual(ClaudeSession.State.allCases.map { Claude.count(all, $0) }, [1, 1, 2])
-        XCTAssertEqual(Claude.summary(all), "Claude Code: 1 asks you, 1 working, 2 waiting for you"); XCTAssertEqual(Claude.summary([work]), "Claude Code: 1 working")
-        let now = at("2026-01-05T10:00:30Z")
-        XCTAssertEqual([ask.since, work.since, done.since, at("2026-01-02T09:00:00Z"), at("2026-01-06T00:00:00Z"), nil].map { Claude.ago($0, now: now) }, ["now", "30 min", "1 h", "3 d", "now", ""])
-    }
 }

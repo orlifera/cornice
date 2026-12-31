@@ -13,7 +13,7 @@ import AppKit
         signal(SIGTERM, SIG_IGN); stop = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         stop?.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }; stop?.resume()
         ThemeService.shared.start(); SpacesModel.shared.start(); Minute.shared.start(); SystemStats.shared.start(); NetworkModel.shared.start()
-        WeatherModel.shared.start(); GitHubModel.shared.start(); ChecksModel.shared.start(); ClaudeModel.shared.start(); Bars.shared.start()
+        WeatherModel.shared.start(); GitHubModel.shared.start(); ChecksModel.shared.start(); Bars.shared.start()
         if customData == nil { Keys.ask() }
         #if DEBUG
         DebugDriver.start()
