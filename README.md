@@ -1,7 +1,5 @@
 # Cornice
 
-[![Tests](https://raw.githubusercontent.com/orlifera/cornice/badges/tests.svg)](https://github.com/orlifera/cornice/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/cornice/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/cornice/badges/version.svg)](https://github.com/orlifera/cornice/releases/latest)
-
 **[cornice-app.netlify.app](https://cornice-app.netlify.app/)**
 
 A bar for the top of the Mac's screen, made of Liquid Glass pills. A native Swift app for macOS 26 and later on Apple silicon, for use with the menu bar set to hide automatically. There is a [version for Windows 11](docs/windows.md) too, in beta. It is an alternative to SketchyBar for people who would rather not write a config.
