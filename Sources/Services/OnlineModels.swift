@@ -46,7 +46,7 @@ import Observation
 @MainActor @Observable final class GitHubModel {
     static let shared = GitHubModel()
     private(set) var open: Int?
-    @ObservationIgnored private static let gh = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].first(where: FileManager.default.isExecutableFile)
+    @ObservationIgnored fileprivate static let gh = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].first(where: FileManager.default.isExecutableFile)
 
     func start() {
         refresh(); every(300) { [weak self] in self?.refresh() }; onWake { [weak self] in self?.refresh() }
@@ -62,5 +62,20 @@ import Observation
             let out = await run(gh, ["api", GitHub.query(org), "--jq", ".total_count"])
             if org == store.state.githubOrg, let n = out.flatMap({ Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }) { open = n } // offline: keep the last number
         }
+    }
+}
+
+/// Your repositories whose default branch fails its checks, asked through `gh` like the pull requests.
+@MainActor @Observable final class ChecksModel {
+    static let shared = ChecksModel()
+    private(set) var failing: [GitHub.Failing] = []
+
+    func start() { refresh(); every(300) { [weak self] in self?.refresh() }; onWake { [weak self] in self?.refresh() } }
+    #if DEBUG
+    func sample() { failing = [] }
+    #endif
+    func refresh() {
+        guard !sampling, let gh = GitHubModel.gh else { return }
+        Task { if let out = await run(gh, ["api", "graphql", "-f", "query=" + GitHub.checks]), let f = GitHub.failing(Data(out.utf8)), !sampling { failing = f } } // offline: keep the last answer
     }
 }
