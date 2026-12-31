@@ -152,4 +152,15 @@ final class CoreTests: XCTestCase {
         for code in [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99] { for day in [true, false] { XCTAssertNotEqual(Weather.condition(code, day: day).text, "Unknown", "\(code)") } }
         XCTAssertEqual(Weather.condition(4, day: true).text, "Unknown")
     }
+
+    // MARK: Work
+
+    func testFailingChecks() {
+        func node(_ name: String, _ state: String?, url: String? = nil) -> String { #"{"nameWithOwner":"\#(name)","url":"\#(url ?? "https://github.com/" + name)","defaultBranchRef":\#(state.map { #"{"target":{"statusCheckRollup":{"state":"\#($0)"}}}"# } ?? "null")}"# }
+        let answer = #"{"data":{"viewer":{"repositories":{"nodes":["# + [node("a/ok", "SUCCESS"), node("a/red", "FAILURE"), node("a/none", nil), node("a/error", "ERROR"), node("a/running", "PENDING"), node("a/elsewhere", "FAILURE", url: "file:///etc")].joined(separator: ",") + "]}}}}"
+        XCTAssertEqual(GitHub.failing(Data(answer.utf8)), [.init(name: "a/red", url: "https://github.com/a/red"), .init(name: "a/error", url: "https://github.com/a/error")])
+        XCTAssertEqual(GitHub.failing(Data(answer.utf8))?.first?.id, "a/red")
+        for bad in ["", "[]", #"{"errors":[]}"#] { XCTAssertNil(GitHub.failing(Data(bad.utf8)), bad) }
+        XCTAssertTrue(GitHub.checks.contains("statusCheckRollup"))
+    }
 }

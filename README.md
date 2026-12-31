@@ -31,6 +31,7 @@ Everything personal is in `~/Library/Application Support/Cornice/state.json`, ou
 
 - **GitHub organisation:** counts its open pull requests through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. Cornice never sees a token.
 - **Weather location:** leave it empty to find it from your network address.
+- **Failing checks:** a red pill appears when the default branch of one of your own repositories fails its checks, and lists them. It also asks through the GitHub CLI.
 
 ## Themes
 

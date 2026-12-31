@@ -12,7 +12,7 @@ import AppKit
     }
     /// Made-up readings everywhere, instead of this Mac's.
     static func sample() {
-        sampling = true; SpacesModel.shared.sample(); NetworkModel.shared.sample(); WeatherModel.shared.sample(); GitHubModel.shared.sample(); SystemStats.shared.sample(); Controls.shared.sample()
+        sampling = true; SpacesModel.shared.sample(); NetworkModel.shared.sample(); WeatherModel.shared.sample(); GitHubModel.shared.sample(); SystemStats.shared.sample(); Controls.shared.sample(); ChecksModel.shared.sample()
     }
     private static func handle(_ w: [String]) -> String {
         switch w.first {
@@ -30,6 +30,7 @@ import AppKit
         spaces \(SpacesModel.shared.spaces.map { "\($0.number ?? 0)\($0.active ? "*" : "") \($0.apps.map(\.name))" })
         weather \(x.map { "\($0.direction) \($0.wind) km/h \($0.summary)" } ?? "-")
         github \(GitHubModel.shared.open ?? -1)
+        checks \(ChecksModel.shared.failing.map(\.name))
         temperature \(s.temperature ?? -1) memory \(s.memory?.gigabytes ?? -1) (\(s.memory?.percent ?? -1)%) cpu \(s.cpu ?? -1) battery \(String(describing: s.battery))
         wifi \(NetworkModel.shared.wifi) \(NetworkModel.shared.details)
         pills \(Bars.shared.frames)

@@ -39,4 +39,18 @@ enum GitHub {
     /// Letters, digits and single hyphens, as GitHub allows.
     static func valid(_ org: String) -> Bool { org.range(of: "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$", options: .regularExpression) != nil }
     static func query(_ org: String) -> String { "search/issues?q=org:\(org)+is:pr+is:open&per_page=1" }
+
+    /// The state of the checks on the default branch of your own repositories, the 50 pushed to most recently.
+    static let checks = "query { viewer { repositories(first: 50, ownerAffiliations: OWNER, isFork: false, isArchived: false, orderBy: {field: PUSHED_AT, direction: DESC}) { nodes { nameWithOwner url defaultBranchRef { target { ... on Commit { statusCheckRollup { state } } } } } } } }"
+    struct Failing: Equatable, Identifiable { var name: String, url: String; var id: String { name } }
+    /// The repositories whose default branch fails its checks. Nil when the answer is not what GitHub gives.
+    static func failing(_ d: Data) -> [Failing]? {
+        guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], let nodes = (((o["data"] as? [String: Any])?["viewer"] as? [String: Any])?["repositories"] as? [String: Any])?["nodes"] as? [[String: Any]] else { return nil }
+        return nodes.compactMap { n in
+            let state = (((n["defaultBranchRef"] as? [String: Any])?["target"] as? [String: Any])?["statusCheckRollup"] as? [String: Any])?["state"] as? String
+            // The address is opened on a click, so it has to be GitHub's.
+            guard state == "FAILURE" || state == "ERROR", let name = n["nameWithOwner"] as? String, let url = n["url"] as? String, url.hasPrefix("https://github.com/") else { return nil }
+            return Failing(name: name, url: url)
+        }
+    }
 }
