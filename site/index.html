@@ -156,8 +156,6 @@
   }
   @media (max-width: 420px) { .bar .spaces i { display: none; } .cards { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } html { scroll-behavior: auto; } }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
-.badges a { display: block; line-height: 0; }
 </style>
 </head>
 <body>
@@ -196,7 +194,7 @@
     <div class="desk d1"><img src="great-wave-2000.webp" srcset="great-wave-1100.webp 1100w, great-wave-2000.webp 2000w" sizes="max(100vw, 145vh)" width="2000" height="1380" alt="The Great Wave off Kanagawa by Hokusai, as a Mac wallpaper" fetchpriority="high"><div class="title">
       <h1>Cornice, the Mac bar that stays put</h1>
       <p>A Liquid Glass bar for the top of your screen, where the menu bar was. It shows your desktops, the weather, the time and how your Mac is doing. Switch desktops and it doesn’t move.</p>
-      <div class="acts"><a class="get" href="Cornice.zip" download>Download for Mac</a><button class="link" data-desk="1">Switch to desktop 2</button></div><p class="badges"><a href="https://github.com/orlifera/cornice/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/cornice#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/cornice/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p>
+      <div class="acts"><a class="get" href="Cornice.zip" download>Download for Mac</a><button class="link" data-desk="1">Switch to desktop 2</button></div>
       <p class="small">Free, SIZE_MB MB. For macOS 26 or later on Apple silicon.</p>
     </div></div>
     <div class="desk d2" inert><img src="red-fuji-2000.webp" srcset="red-fuji-1100.webp 1100w, red-fuji-2000.webp 2000w" sizes="max(100vw, 145vh)" width="2000" height="1335" alt="Fine Wind, Clear Morning (Red Fuji) by Hokusai, as a Mac wallpaper" loading="lazy"><div class="title">
@@ -335,7 +333,7 @@
 
 <footer>
   <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="wrap"><span>A <i>cornice</i> is the moulding along the top of a wall. In Italian it’s also a picture frame.</span><a href="https://github.com/orlifera/cornice">Source on GitHub</a><span class="soft">Weather from Open-Meteo. Paintings by Hokusai and Jacques-Louis David. Not affiliated with Apple or GitHub.</span></div>
+  <div class="wrap"><span>A <i>cornice</i> is the moulding along the top of a wall. In Italian it’s also a picture frame.</span><a href="https://github.com/orlifera/cornice">Source on GitHub</a><span class="soft">Weather from Open-Meteo. Paintings by Hokusai and Jacques-Louis David. Not affiliated with Apple or GitHub.</span><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></div>
 </footer>
 
 <script>
